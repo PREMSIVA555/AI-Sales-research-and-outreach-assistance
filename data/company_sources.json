@@ -1,0 +1,16 @@
+[
+  {
+    "id": "northstar-overview",
+    "company": "Northstar CRM",
+    "title": "Company overview",
+    "url": null,
+    "text": "Northstar CRM is a fictional B2B software company. Its product is a CRM platform for small sales teams. It reports 35 employees."
+  },
+  {
+    "id": "northstar-pricing",
+    "company": "Northstar CRM",
+    "title": "Pricing page",
+    "url": null,
+    "text": "Northstar CRM lists monthly subscription plans for its CRM platform. This fixture does not include specific prices."
+  }
+]
