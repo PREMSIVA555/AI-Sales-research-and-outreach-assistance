@@ -26,14 +26,12 @@ def write_log(event: dict) -> None:
     print(json.dumps(event), file=sys.stderr)
 
 
-def main() -> None:
+def ask_model(question: str, instructions: str | None = None) -> str :
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         raise SystemExit("Set GROQ_API_KEY before running the app.")
 
-    question = " ".join(sys.argv[1:]).strip()
-    if not question:
-        raise SystemExit('Usage: uv run python main.py "Your question"')
+    
 
     model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     client = OpenAI(
@@ -52,7 +50,11 @@ def main() -> None:
     started = time.perf_counter()
 
     try:
-        response = client.responses.create(model=model, input=question)
+        request = {"model": model, "input": question}
+        if instructions is not None:
+            request["instructions"] = instructions
+
+        response = client.responses.create(**request)
         event["provider_request_id"] = getattr(response, "_request_id", None)
         event["response_status"] = response.status
 
@@ -92,8 +94,14 @@ def main() -> None:
         event["latency_ms"] = round((time.perf_counter() - started) * 1000)
         write_log(event)
 
-    print(response.output_text)
+    return response.output_text
 
+def main() -> None:
+    question = " ".join(sys.argv[1:]).strip()
+    if not question:
+        raise SystemExit('Usage: uv run python main.py "Your question"')
+
+    print(ask_model(question))
 
 if __name__ == "__main__":
     main()

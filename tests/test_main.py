@@ -49,7 +49,10 @@ class ModelCallTests(unittest.TestCase):
         with redirect_stdout(output), redirect_stderr(io.StringIO()):
             main.main()
 
-        self.assertIn("An ICP describes", output.getvalue())
+        self.assertEqual(
+            output.getvalue(),
+            "An ICP describes the customers a business serves best.\n",
+        )
         self.assertEqual(self.log_entry()["outcome"], "success")
         self.assertEqual(self.log_entry()["input_tokens"], 10)
 
