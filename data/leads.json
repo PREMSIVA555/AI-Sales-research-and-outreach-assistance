@@ -1,0 +1,20 @@
+[
+  {
+    "id": "lead-1",
+    "company": "Northstar CRM",
+    "website": "northstar.example",
+    "contact_name": "Alex Example",
+    "contact_email": "alex@example.com",
+    "industry": "B2B software",
+    "employee_count": 35
+  },
+  {
+    "id": "lead-2",
+    "company": "Harbor Retail",
+    "website": "harbor.example",
+    "contact_name": "Sam Example",
+    "contact_email": "sam@example.com",
+    "industry": "Retail",
+    "employee_count": 500
+  }
+]
