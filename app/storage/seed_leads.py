@@ -1,5 +1,5 @@
-from db import connect_db
-from leads import load_leads
+from app.storage.db import connect_db
+from app.sales.leads import load_leads
 
 
 def seed_leads() -> None:

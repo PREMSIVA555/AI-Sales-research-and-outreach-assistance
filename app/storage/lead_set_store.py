@@ -1,6 +1,6 @@
 from psycopg.rows import dict_row
 
-from db import connect_db
+from app.storage.db import connect_db
 
 
 def create_lead_set(name: str, lead_ids: list[str]) -> dict:

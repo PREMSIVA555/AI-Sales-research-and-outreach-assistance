@@ -4,13 +4,13 @@ import sys
 from openai import APIConnectionError, APIError, APITimeoutError, OpenAI, RateLimitError
 import json
 
-from tools import execute_tool
-from approval import review_and_queue
-from fit import assess_fit
-from outreach import draft_outreach
-from approval_store import record_decision
-from draft_store import save_draft
-from outbox_store import queue_message
+from app.sales.tools import execute_tool
+from app.sales.approval import review_and_queue
+from app.sales.fit import assess_fit
+from app.sales.outreach import draft_outreach
+from app.storage.approval_store import record_decision
+from app.storage.draft_store import save_draft
+from app.storage.outbox_store import queue_message
 
 
 from datetime import datetime, timezone
@@ -18,7 +18,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from openai import APIStatusError
-from main import write_log
+from app.llm import write_log
 
 
 GET_LEAD_TOOL = {
@@ -215,6 +215,6 @@ def main(lead_id: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python agent.py <lead-id>")
+        raise SystemExit("Usage: python -m app.sales.agent <lead-id>")
 
     main(sys.argv[1])

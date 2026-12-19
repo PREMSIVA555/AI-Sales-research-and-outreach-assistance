@@ -1,6 +1,6 @@
 import unittest
 
-from outreach import draft_outreach
+from app.sales.outreach import draft_outreach
 
 
 class OutreachTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 import unittest
 
-from approval import review_and_queue
+from app.sales.approval import review_and_queue
 
 
 class ApprovalTests(unittest.TestCase):

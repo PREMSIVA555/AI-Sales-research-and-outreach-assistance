@@ -1,12 +1,12 @@
 import sys
 
-from approval import review_and_queue
-from fit import assess_fit
-from outreach import draft_outreach
-from lead_store import get_lead_from_db
-from draft_store import save_draft
-from approval_store import record_decision
-from outbox_store import queue_message
+from app.sales.approval import review_and_queue
+from app.sales.fit import assess_fit
+from app.sales.outreach import draft_outreach
+from app.storage.lead_store import get_lead_from_db
+from app.storage.draft_store import save_draft
+from app.storage.approval_store import record_decision
+from app.storage.outbox_store import queue_message
 
 
 def main(lead_id: str) -> None:
@@ -38,6 +38,6 @@ def main(lead_id: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python sales.py <lead-id>")
+        raise SystemExit("Usage: python -m app.sales.sales <lead-id>")
 
     main(sys.argv[1])

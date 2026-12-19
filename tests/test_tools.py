@@ -1,6 +1,6 @@
 import unittest
 
-from tools import execute_tool
+from app.sales.tools import execute_tool
 from unittest.mock import patch
 
 class ToolTests(unittest.TestCase):
@@ -9,7 +9,7 @@ class ToolTests(unittest.TestCase):
         "lead-1": {"id": "lead-1", "company": "Northstar CRM"},
         "lead-2": {"id": "lead-2", "company": "Harbor Retail"},
     }
-        lookup_patch = patch("tools.get_lead_from_db", side_effect=self.leads.get)
+        lookup_patch = patch("app.sales.tools.get_lead_from_db", side_effect=self.leads.get)
         lookup_patch.start()
         self.addCleanup(lookup_patch.stop)
 

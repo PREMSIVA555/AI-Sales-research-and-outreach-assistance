@@ -1,11 +1,11 @@
 import unittest
 from unittest.mock import patch
 
-from agent import handle_tool_call
+from app.sales.agent import handle_tool_call
 import httpx
 from openai import APITimeoutError
 from unittest.mock import Mock
-from agent import call_and_log
+from app.sales.agent import call_and_log
 
 
 class AgentToolBoundaryTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class AgentToolBoundaryTests(unittest.TestCase):
 
     def test_correct_id_runs_lookup(self):
         lead = {"id": "lead-1", "company": "Northstar CRM"}
-        with patch("agent.execute_tool", return_value={"ok": True, "lead": lead}) as execute:
+        with patch("app.sales.agent.execute_tool", return_value={"ok": True, "lead": lead}) as execute:
             result = handle_tool_call(
                 "get_lead", '{"lead_id": "lead-1"}', "lead-1"
             )
@@ -23,7 +23,7 @@ class AgentToolBoundaryTests(unittest.TestCase):
         self.assertEqual(result["lead"]["id"], "lead-1")
         execute.assert_called_once_with("get_lead", {"lead_id": "lead-1"})
     def test_model_cannot_change_lead_id(self):
-        with patch("agent.execute_tool") as execute:
+        with patch("app.sales.agent.execute_tool") as execute:
             result = handle_tool_call(
                 "get_lead", '{"lead_id": "lead-2"}', "lead-1"
             )
@@ -32,7 +32,7 @@ class AgentToolBoundaryTests(unittest.TestCase):
         execute.assert_not_called()
 
     def test_malformed_json_is_rejected(self):
-        with patch("agent.execute_tool") as execute:
+        with patch("app.sales.agent.execute_tool") as execute:
             result = handle_tool_call(
                 "get_lead", "{bad json", "lead-1"
             )
@@ -41,7 +41,7 @@ class AgentToolBoundaryTests(unittest.TestCase):
         execute.assert_not_called()
 
     def test_model_cannot_request_send_email(self):
-        with patch("agent.execute_tool") as execute:
+        with patch("app.sales.agent.execute_tool") as execute:
             result = handle_tool_call(
                 "send_email", '{"lead_id": "lead-1"}', "lead-1"
             )
@@ -58,7 +58,7 @@ class AgentLoggingTests(unittest.TestCase):
         )
         client.responses.create.side_effect = APITimeoutError(request=request)
 
-        with patch("agent.write_log") as write_log:
+        with patch("app.sales.agent.write_log") as write_log:
             with self.assertRaisesRegex(SystemExit, "timed out"):
                 call_and_log(
                     client,

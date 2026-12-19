@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 
-SOURCE_FILE = Path(__file__).parent / "data" / "leads.json"
+SOURCE_FILE = Path(__file__).resolve().parents[2] / "data" / "leads.json"
 
 def load_leads(path: Path = SOURCE_FILE) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
