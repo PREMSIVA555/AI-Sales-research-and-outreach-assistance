@@ -2,13 +2,15 @@ import sys
 
 from approval import review_and_queue
 from fit import assess_fit
-from leads import get_lead, load_leads
 from outreach import draft_outreach
+from lead_store import get_lead_from_db
+from draft_store import save_draft
+from approval_store import record_decision
+from outbox_store import queue_message
 
 
 def main(lead_id: str) -> None:
-    leads = load_leads()
-    lead = get_lead(lead_id, leads)
+    lead = get_lead_from_db(lead_id)
 
     if lead is None:
         print(f"Unknown lead ID: {lead_id}")
@@ -20,15 +22,19 @@ def main(lead_id: str) -> None:
     if fit["status"] != "fit":
         return
 
-    draft = draft_outreach(lead)
-    outbox = []  # Temporary: Phase 4 will store this in Postgres.
-    result = review_and_queue(draft, outbox, input)
+    draft = save_draft(draft_outreach(lead))
+    print(f"Saved draft ID: {draft['id']}")
+    result = review_and_queue(draft, [], input)
 
-    if result["status"] == "queued":
-        print("Approved and added to the local outbox.")
+    decision = "approved" if result["status"] == "queued" else "rejected"
+    saved_decision = record_decision(draft["id"], decision)
+    print(f"Recorded decision: {saved_decision['decision']} for draft {saved_decision['draft_id']}")
+
+    if decision == "approved":
+        queued = queue_message(draft["id"])
+        print(f"Queued in Postgres outbox: {queued['draft_id']} (status: {queued['status']})")
     else:
         print("Not approved. Nothing was added to the outbox.")
-
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

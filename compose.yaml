@@ -1,0 +1,22 @@
+name: sales-research-agent
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sales_agent
+      POSTGRES_DB: sales_agent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - sales_pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/migrations:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sales_agent -d sales_agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sales_pgdata:

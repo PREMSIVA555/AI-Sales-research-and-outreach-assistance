@@ -4,11 +4,13 @@ import sys
 from openai import APIConnectionError, APIError, APITimeoutError, OpenAI, RateLimitError
 import json
 
-from leads import load_leads
 from tools import execute_tool
 from approval import review_and_queue
 from fit import assess_fit
 from outreach import draft_outreach
+from approval_store import record_decision
+from draft_store import save_draft
+from outbox_store import queue_message
 
 
 from datetime import datetime, timezone
@@ -39,8 +41,8 @@ GET_LEAD_TOOL = {
 def handle_tool_call(
     name: str,
     raw_arguments: str,
-    requested_lead_id: str,
-    leads: list[dict],
+    requested_lead_id: str
+    
 ) -> dict:
     if name != "get_lead":
         return {"ok": False, "error": f"Unknown tool: {name}"}
@@ -53,7 +55,7 @@ def handle_tool_call(
     if arguments != {"lead_id": requested_lead_id}:
         return {"ok": False, "error": "Tool lead_id differs from requested ID"}
 
-    return execute_tool(name, arguments, leads)
+    return execute_tool(name, arguments)
 
 
 def call_and_log(client: OpenAI, model: str, purpose: str, **request):
@@ -154,7 +156,6 @@ def main(lead_id: str) -> None:
 
     # Groq needs this history again for the follow-up request.
     history.extend(response.output)
-    leads = load_leads()
     tool_calls = 0
     verified_lead = None
 
@@ -163,7 +164,7 @@ def main(lead_id: str) -> None:
             continue
 
         tool_calls += 1
-        result = handle_tool_call(item.name, item.arguments, lead_id, leads)
+        result = handle_tool_call(item.name, item.arguments, lead_id)
 
         if result.get("ok"):
             verified_lead = result["lead"]
@@ -198,32 +199,19 @@ def main(lead_id: str) -> None:
     if fit["status"] != "fit":
         return
 
-    draft = draft_outreach(verified_lead)
-    outbox = []
-    decision = review_and_queue(draft, outbox, input)
+    draft = save_draft(draft_outreach(verified_lead))
+    print(f"Saved draft ID: {draft['id']}")
+    result = review_and_queue(draft, [], input)
 
-    if decision["status"] == "queued":
-        print("Approved and added to the local outbox.")
+    decision = "approved" if result["status"] == "queued" else "rejected"
+    saved_decision = record_decision(draft["id"], decision)
+    print(f"Recorded decision: {saved_decision['decision']} for draft {saved_decision['draft_id']}")
+
+    if decision == "approved":
+        queued = queue_message(draft["id"])
+        print(f"Queued in Postgres outbox: {queued['draft_id']} (status: {queued['status']})")
     else:
         print("Not approved. Nothing was added to the outbox.")
-
-
-
-
-
-
-
-    
-
-
-
-
-
-
-
-
-
-
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
