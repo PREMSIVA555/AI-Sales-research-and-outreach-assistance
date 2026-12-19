@@ -1,6 +1,6 @@
 import unittest
 
-from retrieval import search_sources
+from app.research.retrieval import search_sources
 
 
 class SourceSelectionTests(unittest.TestCase):

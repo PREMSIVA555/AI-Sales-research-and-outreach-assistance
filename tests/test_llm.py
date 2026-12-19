@@ -11,7 +11,7 @@ from unittest.mock import patch
 import httpx
 from openai import APITimeoutError, RateLimitError
 
-import main
+from app import llm as main
 
 
 class ModelCallTests(unittest.TestCase):
@@ -21,8 +21,8 @@ class ModelCallTests(unittest.TestCase):
         self.folder = Path(temporary.name)
 
         env_patch = patch.dict(os.environ, {"GROQ_API_KEY": "test-only"})
-        argv_patch = patch.object(sys, "argv", ["main.py", "Explain ICP"])
-        file_patch = patch.object(main, "__file__", str(self.folder / "main.py"))
+        argv_patch = patch.object(sys, "argv", ["llm.py", "Explain ICP"])
+        file_patch = patch.object(main, "__file__", str(self.folder / "app" / "llm.py"))
         client_patch = patch.object(main, "OpenAI")
 
         for item in (env_patch, argv_patch, file_patch):

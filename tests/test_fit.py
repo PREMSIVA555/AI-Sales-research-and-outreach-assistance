@@ -1,6 +1,6 @@
 import unittest
 
-from fit import assess_fit
+from app.sales.fit import assess_fit
 
 
 class FitTests(unittest.TestCase):

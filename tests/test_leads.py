@@ -1,6 +1,6 @@
 import unittest
 
-from leads import get_lead
+from app.sales.leads import get_lead
 
 
 class LeadLookupTests(unittest.TestCase):

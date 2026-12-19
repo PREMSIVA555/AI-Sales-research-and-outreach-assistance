@@ -17,7 +17,7 @@ from openai import (
 
 
 def write_log(event: dict) -> None:
-    log_path = Path(__file__).parent / "logs" / "requests.jsonl"
+    log_path = Path(__file__).resolve().parents[1] / "logs" / "requests.jsonl"
     log_path.parent.mkdir(exist_ok=True)
 
     with log_path.open("a", encoding="utf-8") as file:
@@ -99,7 +99,7 @@ def ask_model(question: str, instructions: str | None = None) -> str :
 def main() -> None:
     question = " ".join(sys.argv[1:]).strip()
     if not question:
-        raise SystemExit('Usage: uv run python main.py "Your question"')
+        raise SystemExit('Usage: uv run python -m app.llm "Your question"')
 
     print(ask_model(question))
 

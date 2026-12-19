@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-import research
+from app.research import research
 
 
 SOURCE = {

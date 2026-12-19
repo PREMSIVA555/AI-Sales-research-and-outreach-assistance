@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-SOURCE_FILE = Path(__file__).parent / "data" / "company_sources.json"
+SOURCE_FILE = Path(__file__).resolve().parents[2] / "data" / "company_sources.json"
 STOP_WORDS = {
     "a", "an", "and", "company", "does", "for", "good", "is",
     "it", "of", "research", "the", "to", "us", "what", "fit", "sell", "sells", "selling", "offer", "offers"

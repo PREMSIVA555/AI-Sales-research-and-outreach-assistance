@@ -1,5 +1,4 @@
-from lead_store import get_lead_from_db
-from leads import get_lead
+from app.storage.lead_store import get_lead_from_db
 
 
 def execute_tool(name: str, arguments: object) -> dict:

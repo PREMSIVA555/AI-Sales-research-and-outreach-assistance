@@ -1,4 +1,4 @@
-from fit import assess_fit
+from app.sales.fit import assess_fit
 
 
 def draft_outreach(lead: dict) -> dict:

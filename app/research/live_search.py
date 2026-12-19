@@ -3,7 +3,7 @@ import os
 import sys
 
 from tavily import TavilyClient
-from retrieval import words, STOP_WORDS
+from app.research.retrieval import words, STOP_WORDS
 
 
 def search_company(
@@ -41,7 +41,7 @@ def search_company(
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
         raise SystemExit(
-            'Usage: python live_search.py "Company" "Question" [official-domain]'
+            'Usage: python -m app.research.live_search "Company" "Question" [official-domain]'
         )
 
     domain = sys.argv[3] if len(sys.argv) == 4 else None

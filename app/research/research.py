@@ -1,9 +1,9 @@
 import re
 import sys
 
-from live_search import search_company
-from main import ask_model
-from retrieval import search_sources
+from app.llm import ask_model
+from app.research.live_search import search_company
+from app.research.retrieval import search_sources
 
 ABSTAIN = "I don't know based on the available sources."
 
@@ -62,7 +62,7 @@ def answer_question(
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
         raise SystemExit(
-            'Usage: python research.py "Company" "Question" [official-domain]'
+            'Usage: python -m app.research.research "Company" "Question" [official-domain]'
         )
 
     domain = sys.argv[3] if len(sys.argv) == 4 else None
