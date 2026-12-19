@@ -13,16 +13,19 @@ class AgentToolBoundaryTests(unittest.TestCase):
         self.leads = [{"id": "lead-1", "company": "Northstar CRM"}]
 
     def test_correct_id_runs_lookup(self):
-        result = handle_tool_call(
-            "get_lead", '{"lead_id": "lead-1"}', "lead-1", self.leads
-        )
+        lead = {"id": "lead-1", "company": "Northstar CRM"}
+        with patch("agent.execute_tool", return_value={"ok": True, "lead": lead}) as execute:
+            result = handle_tool_call(
+                "get_lead", '{"lead_id": "lead-1"}', "lead-1"
+            )
+
         self.assertTrue(result["ok"])
         self.assertEqual(result["lead"]["id"], "lead-1")
-
+        execute.assert_called_once_with("get_lead", {"lead_id": "lead-1"})
     def test_model_cannot_change_lead_id(self):
         with patch("agent.execute_tool") as execute:
             result = handle_tool_call(
-                "get_lead", '{"lead_id": "lead-2"}', "lead-1", self.leads
+                "get_lead", '{"lead_id": "lead-2"}', "lead-1"
             )
 
         self.assertFalse(result["ok"])
@@ -31,7 +34,7 @@ class AgentToolBoundaryTests(unittest.TestCase):
     def test_malformed_json_is_rejected(self):
         with patch("agent.execute_tool") as execute:
             result = handle_tool_call(
-                "get_lead", "{bad json", "lead-1", self.leads
+                "get_lead", "{bad json", "lead-1"
             )
 
         self.assertFalse(result["ok"])
@@ -40,7 +43,7 @@ class AgentToolBoundaryTests(unittest.TestCase):
     def test_model_cannot_request_send_email(self):
         with patch("agent.execute_tool") as execute:
             result = handle_tool_call(
-                "send_email", '{"lead_id": "lead-1"}', "lead-1", self.leads
+                "send_email", '{"lead_id": "lead-1"}', "lead-1"
             )
 
         self.assertFalse(result["ok"])
