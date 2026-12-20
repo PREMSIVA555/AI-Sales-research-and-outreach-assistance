@@ -5,6 +5,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+from app.observability import send_trace_event
 
 from openai import (
     APIConnectionError,
@@ -24,6 +25,7 @@ def write_log(event: dict) -> None:
         file.write(json.dumps(event) + "\n")
 
     print(json.dumps(event), file=sys.stderr)
+    send_trace_event(event)
 
 
 def ask_model(question: str, instructions: str | None = None) -> str :
