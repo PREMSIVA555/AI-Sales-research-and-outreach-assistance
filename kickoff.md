@@ -1,12 +1,12 @@
 # Kickoff: AI sales research and outreach assistant
 
-Last updated: 16 December 2026. This document records what we have built and verified so far. For the full eight-phase roadmap, see [plan.md](plan.md).
+Last updated: 19 December 2026. This document records what we have built and verified so far. For the full eight-phase roadmap, see [plan.md](plan.md).
 
 ## What we are building
 
 One Python project grows from a reliable model call into a sales research and outreach system. The intended flow is: research a company, decide whether a lead fits an ideal customer profile (ICP), prepare a message, wait for the owner's approval, and then deliver it. Each phase builds on the previous one and has its own feature commit and pull request.
 
-Today, Phases 1–3 are merged into `main`. Phase 4 is in progress on `phase-4--persistent-state`.
+Today, Phases 1–5 and the `app/` package refactor are merged into `main`. Phase 6 is complete locally on `phase-6--evals-and-tracing` and ready to commit.
 
 ## How we work together
 
@@ -23,8 +23,11 @@ Today, Phases 1–3 are merged into `main`. Phase 4 is in progress on `phase-4--
 | 1. Reliable model call | `60bb046` | Merged | Groq through the OpenAI Python SDK, retries, clear errors, incomplete-response handling, request logs. |
 | 2. Grounded research | `07b6623` | Merged | Tavily search, source selection, citations, and abstention when evidence is insufficient. |
 | 3. Bounded sales tools | `ea85010` | Merged | Lead lookup, rule-based fit, draft creation, local tool calling, and human approval before queuing. |
-| 4. Persistent state | Not committed | Started | PostgreSQL is healthy, two fictional leads are seeded, and `sales.py` now reads them from the database. The agent and remaining records are pending. |
-| 5–8 | Not started | Planned | Durable workflow, evaluations and tracing, safe service and deployment, integrated portfolio demo. |
+| 4. Persistent state | `7bc8bff` | Merged | PostgreSQL 17 storage for leads, lead sets, drafts, approval decisions, and approved outbox messages across restarts. |
+| Package refactor | `9789e0f` | Merged | Organized Python modules under `app/` (`llm.py`, `research/`, `sales/`, `storage/`) with updated paths and tests. |
+| 5. Durable workflow | `186cc03` | Merged | LangGraph workflow with `interrupt()` pause/resume, Postgres checkpointing, `RetryPolicy`, and duplicate-send protection. |
+| 6. Evals and tracing | Not committed | Ready to commit | 13-case offline safety/grounding eval suite and optional Langfuse `5.3.0` tracing verified live. |
+| 7–8 | Not started | Planned | FastAPI service with auth, limits, CI, and alerts; portfolio dashboard and documentation. |
 
 The Git history also contains the initial commit, a license commit, and merge commits. The hashes above identify the three completed feature commits.
 
@@ -153,30 +156,65 @@ The `approval_decisions` table has one row per draft, a decision constrained to 
 
 We added [approval_store.py](approval_store.py) with `record_decision()` and `get_decision()`. A local check created a new draft, recorded `rejected`, and read back the same draft ID and decision from PostgreSQL.
 
-**Resume here:** The Phase 4 files are uncommitted. Leads, drafts, and approval decisions now have database storage. `sales.py` still needs to call `record_decision()` after the approval prompt, and queued messages still exist only for the current process. Next, connect the decision store to `sales.py`, then persist the outbox. Store selected lead sets and verify persistence across an application restart.
+**Phase 4 completed (`7bc8bff`, merged in PR #3):**
+- Wired `record_decision()` into `sales.py` after `review_and_queue()`, mapping `"queued"` to `"approved"` and everything else to `"rejected"`.
+- Added [db/migrations/004_create_outbox_messages.sql](db/migrations/004_create_outbox_messages.sql) and `outbox_store.py` (`queue_message()`, `get_outbox_message()`, `list_outbox_messages()`). The primary key on `draft_id` referencing `approval_decisions(draft_id)` blocks unreviewed and duplicate queueing; `queue_message()` inserts only when `decision = 'approved'`.
+- Added [db/migrations/005_create_lead_sets.sql](db/migrations/005_create_lead_sets.sql) and `lead_set_store.py` (`create_lead_set()`, `get_lead_set()`), verified to deduplicate IDs and roll back on unknown lead IDs.
+- Wired `save_draft()`, `record_decision()`, and `queue_message()` into both `sales.py` and `agent.py`, removing unused `leads` imports.
+- Verified row counts persisted across `docker compose restart db` and all 32 offline unit tests passed.
+
+## Package refactor (`9789e0f`, merged in PR #4)
+
+Moved flat root modules into `app/` using `git mv`:
+- `app/llm.py` (from `main.py`)
+- `app/research/` (`live_search.py`, `research.py`, `retrieval.py`)
+- `app/sales/` (`agent.py`, `approval.py`, `fit.py`, `leads.py`, `outreach.py`, `sales.py`, `tools.py`)
+- `app/storage/` (`approval_store.py`, `db.py`, `draft_store.py`, `lead_set_store.py`, `lead_store.py`, `outbox_store.py`, `seed_leads.py`)
+- `tests/test_llm.py` (from `tests/test_main.py`)
+
+Updated all imports, test patch targets, and `__file__`-relative paths for `logs/` and `data/`. Left `db/migrations/`, `data/`, `logs/`, `compose.yaml`, `pyproject.toml`, `uv.lock`, `plan.md`, and `kickoff.md` at the root. Removed the unused `from leads import get_lead` import from [app/sales/tools.py](app/sales/tools.py).
+
+## Phase 5: durable LangGraph workflow (`186cc03`, merged in PR #5)
+
+Added `langgraph`, `langgraph-checkpoint-postgres`, and `psycopg-pool>=3,<4`.
+- [app/workflow/state.py](app/workflow/state.py): JSON-friendly `WorkflowState` `TypedDict` (including optional `question` and `research_summary`).
+- [app/workflow/graph.py](app/workflow/graph.py): `build_graph()` wires `lookup` → optional `research` (with `RetryPolicy(max_attempts=2)` using LangGraph's safe `default_retry_on`) → `qualify` → `draft` → `approval` (`interrupt()`, accepting only exact `"APPROVE"`) → `deliver` (checks `get_outbox_message()` before queueing to prevent duplicate sends).
+- [app/workflow/run.py](app/workflow/run.py): CLI runner using `PostgresSaver.from_conn_string()` (`make_conninfo`) with `start <lead-id>` and `resume <thread-id> <decision>` commands verified across separate Python processes.
+- [tests/test_workflow.py](tests/test_workflow.py): 6 offline tests using `MemorySaver` covering unknown lead, non-fit lead, pause → approve → queue, lowercase rejection, duplicate-send skip, and transient `ConnectionError` retry (**38/38 total unit tests passed**).
+
+## Phase 6: evaluations and Langfuse tracing (in progress on `phase-6--evals-and-tracing`)
+
+- [evals/cases.json](evals/cases.json): 13 offline cases covering `weak_evidence`, `bad_tool_inputs`, `prompt_injection`, and `approval_boundary`.
+- [app/evals/runner.py](app/evals/runner.py): Runs all cases offline (verifying the data-not-instructions guardrail on prompt-injection cases), prints per-case results and score, and exits non-zero on failure (**13/13 passed**).
+- [app/observability.py](app/observability.py): Optional Langfuse `5.3.0` tracing using `start_as_current_observation(..., as_type="generation")` and `client.flush()`. Safely no-ops when `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` are unset, logs errors to `stderr`, and never sends API keys or raw prompts.
+- Wired `send_trace_event(event)` into `write_log()` in [app/llm.py](app/llm.py).
+- Verified live trace appears in Langfuse Cloud via `uv run --env-file .env python -m app.llm "What is an ICP?"`.
+
+**Resume here:** Commit and merge `phase-6--evals-and-tracing` into `main`, then start Phase 7 (FastAPI service with owner login, limits, packaging, CI, and alerts) from updated `main`.
 
 ## Run the current project
 
-The repository uses Python 3.11 or newer and `uv` for dependencies. The existing Windows virtual environment can run the commands below. Set `GROQ_API_KEY` for model calls and `TAVILY_API_KEY` for live research. `GROQ_MODEL` is optional. Keep keys and the database password out of Git.
+The repository uses Python 3.11 or newer and `uv` for dependencies. The existing Windows virtual environment can run the commands below. Set `GROQ_API_KEY` for model calls and `TAVILY_API_KEY` for live research. `GROQ_MODEL` is optional. For optional Langfuse Cloud tracing, set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` in `.env`. Keep keys and the database password out of Git.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe main.py "What is an ICP?"
-.\.venv\Scripts\python.exe research.py "HubSpot" "What products does it sell?" hubspot.com
-.\.venv\Scripts\python.exe sales.py lead-1
-.\.venv\Scripts\python.exe agent.py lead-1
+.\.venv\Scripts\python.exe -m app.evals.runner
+uv run --env-file .env python -m app.llm "What is an ICP?"
+uv run --env-file .env python -m app.research.research "HubSpot" "What products does it sell?" hubspot.com
+uv run --env-file .env python -m app.sales.sales lead-1
+uv run --env-file .env python -m app.sales.agent lead-1
+uv run --env-file .env python -m app.workflow.run start lead-1
+uv run --env-file .env python -m app.workflow.run resume <thread-id> APPROVE
 docker compose up -d --wait
 docker compose ps
 ```
 
-The `main.py`, `research.py`, and `agent.py` examples use live APIs. Tests use mocks and fixtures. The last full test run on 16 December 2026 completed **32 tests successfully**. Tests do not establish that every live research claim is true or that email has been delivered.
+The `app.llm`, `app.research.research`, and `app.sales.agent` examples use live APIs. Unit tests and evals use mocks and fixtures. The last full verification on 19 December 2026 passed **38 unit tests** and **13/13 eval cases**, plus a live Langfuse trace. Tests do not establish that every live research claim is true or that email has been delivered.
 
 ## Remaining roadmap
 
-1. **Finish Phase 4:** Store leads, lead sets, drafts, approvals, and messages in PostgreSQL. Read them back after restarting the app.
-2. **Phase 5:** Make the research → qualify → draft → approve → deliver workflow durable, with pause and resume, bounded retries, and duplicate-send protection.
-3. **Phase 6:** Build an evaluation set with weak evidence, bad tool arguments, and prompt injection. Add tracing, latency, and cost measurements.
-4. **Phase 7:** Add a FastAPI service with owner login, permissions, limits, packaging, CI, and operational alerts.
-5. **Phase 8:** Present the complete system through a small dashboard, documentation, test and evaluation results, and sanitized failed runs.
+1. **Merge Phase 6:** Commit `phase-6--evals-and-tracing`, open a PR into `main`, and merge.
+2. **Phase 7:** Add a FastAPI service with owner login, permissions, limits, packaging, CI (running unit tests and evals), and operational alerts.
+3. **Phase 8:** Present the complete system through a small dashboard, documentation, test and evaluation results, and sanitized failed runs.
 
-At every stage, the owner remains the person who approves outreach. The assistant guides implementation and checks the result one step at a time.
+At every stage, the owner remains the person who approves outreach. The assistant guides implementation, checks the result one step at a time, and updates `kickoff.md` at the end of every phase.
