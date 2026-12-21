@@ -9,8 +9,8 @@ def connect_db():
         raise SystemExit("Set POSTGRES_PASSWORD before connecting.")
 
     return psycopg.connect(
-        host="127.0.0.1",
-        port=5433,
+        host=os.getenv("POSTGRES_HOST", "127.0.0.1"),
+        port=int(os.getenv("POSTGRES_PORT", "5433")),
         dbname="sales_agent",
         user="sales_agent",
         password=password,
