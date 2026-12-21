@@ -1,12 +1,12 @@
 # Kickoff: AI sales research and outreach assistant
 
-Last updated: 19 December 2026. This document records what we have built and verified so far. For the full eight-phase roadmap, see [plan.md](plan.md).
+Last updated: 21 December 2026. This document records what we have built and verified so far. For the full eight-phase roadmap, see [plan.md](plan.md).
 
 ## What we are building
 
 One Python project grows from a reliable model call into a sales research and outreach system. The intended flow is: research a company, decide whether a lead fits an ideal customer profile (ICP), prepare a message, wait for the owner's approval, and then deliver it. Each phase builds on the previous one and has its own feature commit and pull request.
 
-Today, Phases 1–5 and the `app/` package refactor are merged into `main`. Phase 6 is complete locally on `phase-6--evals-and-tracing` and ready to commit.
+Today, Phases 1–6 and the `app/` package refactor are merged into `main`. Phase 7 is complete locally on `phase-7--safe-service` and ready to commit.
 
 ## How we work together
 
@@ -26,8 +26,9 @@ Today, Phases 1–5 and the `app/` package refactor are merged into `main`. Phas
 | 4. Persistent state | `7bc8bff` | Merged | PostgreSQL 17 storage for leads, lead sets, drafts, approval decisions, and approved outbox messages across restarts. |
 | Package refactor | `9789e0f` | Merged | Organized Python modules under `app/` (`llm.py`, `research/`, `sales/`, `storage/`) with updated paths and tests. |
 | 5. Durable workflow | `186cc03` | Merged | LangGraph workflow with `interrupt()` pause/resume, Postgres checkpointing, `RetryPolicy`, and duplicate-send protection. |
-| 6. Evals and tracing | Not committed | Ready to commit | 13-case offline safety/grounding eval suite and optional Langfuse `5.3.0` tracing verified live. |
-| 7–8 | Not started | Planned | FastAPI service with auth, limits, CI, and alerts; portfolio dashboard and documentation. |
+| 6. Evals and tracing | `f9224f9` | Merged | 13-case offline safety/grounding eval suite and optional Langfuse `5.3.0` tracing verified live. |
+| 7. Safe local service | Not committed | Ready to commit | FastAPI service with `/health`, owner Bearer auth, rate limiting, Docker Compose (`db` + `api`), GitHub Actions CI, and AWS deploy/alert notes. |
+| 8. Integrated portfolio demo | Not started | Planned | Tri-column owner dashboard wired to FastAPI, editable ICP, batch runs, README architecture, and sample/failed traces. |
 
 The Git history also contains the initial commit, a license commit, and merge commits. The hashes above identify the three completed feature commits.
 
@@ -182,7 +183,7 @@ Added `langgraph`, `langgraph-checkpoint-postgres`, and `psycopg-pool>=3,<4`.
 - [app/workflow/run.py](app/workflow/run.py): CLI runner using `PostgresSaver.from_conn_string()` (`make_conninfo`) with `start <lead-id>` and `resume <thread-id> <decision>` commands verified across separate Python processes.
 - [tests/test_workflow.py](tests/test_workflow.py): 6 offline tests using `MemorySaver` covering unknown lead, non-fit lead, pause → approve → queue, lowercase rejection, duplicate-send skip, and transient `ConnectionError` retry (**38/38 total unit tests passed**).
 
-## Phase 6: evaluations and Langfuse tracing (in progress on `phase-6--evals-and-tracing`)
+## Phase 6: evaluations and Langfuse tracing (`f9224f9`, merged in PR #6)
 
 - [evals/cases.json](evals/cases.json): 13 offline cases covering `weak_evidence`, `bad_tool_inputs`, `prompt_injection`, and `approval_boundary`.
 - [app/evals/runner.py](app/evals/runner.py): Runs all cases offline (verifying the data-not-instructions guardrail on prompt-injection cases), prints per-case results and score, and exits non-zero on failure (**13/13 passed**).
@@ -190,7 +191,17 @@ Added `langgraph`, `langgraph-checkpoint-postgres`, and `psycopg-pool>=3,<4`.
 - Wired `send_trace_event(event)` into `write_log()` in [app/llm.py](app/llm.py).
 - Verified live trace appears in Langfuse Cloud via `uv run --env-file .env python -m app.llm "What is an ICP?"`.
 
-**Resume here:** Commit and merge `phase-6--evals-and-tracing` into `main`, then start Phase 7 (FastAPI service with owner login, limits, packaging, CI, and alerts) from updated `main`.
+## Phase 7: safe local service (in progress on `phase-7--safe-service`)
+
+Added `fastapi` and `uvicorn`.
+- [app/api/main.py](app/api/main.py): `create_app()` factory exposing `GET /health` (public DB check returning `503` if down) and protected routes (`POST /workflows/start`, `POST /workflows/{thread_id}/resume`, `GET /outbox`) guarded by constant-time `OWNER_API_KEY` Bearer auth and a per-minute in-memory rate limiter (`429`).
+- [tests/test_api.py](tests/test_api.py): 5 offline `TestClient` tests covering `/health`, missing `OWNER_API_KEY` (`503`), missing/wrong token (`401`), workflow start/resume/outbox, and rate limiting (`429`) (**43/43 total unit tests passed**).
+- [.github/workflows/ci.yml](.github/workflows/ci.yml): GitHub Actions CI running `uv sync --frozen`, unit tests, and `app.evals.runner` on pushes to `main` and PRs.
+- Made `POSTGRES_HOST` and `POSTGRES_PORT` env-configurable in [app/storage/db.py](app/storage/db.py) and [app/workflow/run.py](app/workflow/run.py) (defaulting to `127.0.0.1:5433` locally, `db:5432` inside Docker Compose).
+- Added [Dockerfile](Dockerfile), [.dockerignore](.dockerignore), `api` service in [compose.yaml](compose.yaml), and [docs/deployment.md](docs/deployment.md) (AWS deployment path + health/error alerts).
+- Verified both `sales-research-agent-db-1` and `sales-research-agent-api-1` healthy via `docker compose up -d --build --wait` and `GET http://127.0.0.1:8000/health` returned `{"status": "ok", "database": "ok"}`.
+
+**Resume here:** Commit and merge `phase-7--safe-service` into `main`, then start Phase 8 (integrated tri-column owner dashboard wired to FastAPI + final `README.md` portfolio documentation) from updated `main`.
 
 ## Run the current project
 
@@ -209,12 +220,11 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-The `app.llm`, `app.research.research`, and `app.sales.agent` examples use live APIs. Unit tests and evals use mocks and fixtures. The last full verification on 19 December 2026 passed **38 unit tests** and **13/13 eval cases**, plus a live Langfuse trace. Tests do not establish that every live research claim is true or that email has been delivered.
+The `app.llm`, `app.research.research`, and `app.sales.agent` examples use live APIs. Unit tests and evals use mocks and fixtures. The last full verification on 21 December 2026 passed **43 unit tests**, **13/13 eval cases**, and healthy Docker Compose `db` + `api` containers (`GET /health` returned `ok`). Tests do not establish that every live research claim is true or that email has been delivered.
 
 ## Remaining roadmap
 
-1. **Merge Phase 6:** Commit `phase-6--evals-and-tracing`, open a PR into `main`, and merge.
-2. **Phase 7:** Add a FastAPI service with owner login, permissions, limits, packaging, CI (running unit tests and evals), and operational alerts.
-3. **Phase 8:** Present the complete system through a small dashboard, documentation, test and evaluation results, and sanitized failed runs.
+1. **Merge Phase 7:** Commit `phase-7--safe-service`, open a PR into `main`, confirm GitHub Actions CI passes, and merge.
+2. **Phase 8:** Wire the real tri-column owner dashboard to FastAPI (leads, editable ICP, draft editing, approval queue, outbox, run history/evals) and write the final portfolio `README.md` with architecture, test/eval results, and sanitized failed runs.
 
 At every stage, the owner remains the person who approves outreach. The assistant guides implementation, checks the result one step at a time, and updates `kickoff.md` at the end of every phase.
