@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outreach Studio — AI Sales Research &amp; Outreach Assistant</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --sidebar: #131620;
+      --card: #181c28;
+      --card-hover: #1f2433;
+      --border: #2a3042;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-text: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --link: #60a5fa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --sidebar: #f1f5f9;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-text: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --link: #2563eb;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.45; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--link); }
+
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 236px; flex-shrink: 0; background: var(--sidebar);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    }
+    .brand {
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .logo {
+      width: 24px; height: 24px; border-radius: 6px; background: var(--primary);
+      color: var(--primary-text); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; flex-shrink: 0;
+    }
+    .brand-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav { padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 8px 10px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); cursor: pointer; text-align: left; font-weight: 500;
+    }
+    .nav-btn:hover { background: var(--card-hover); color: var(--text); }
+    .nav-btn.active { background: var(--card); color: var(--text); border-color: var(--border); }
+    .nav-count {
+      font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    }
+    .cmd-trigger {
+      margin: 10px 10px 2px; padding: 7px 10px; border-radius: 7px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 12px;
+    }
+    .cmd-trigger:hover { color: var(--text); border-color: var(--muted); }
+    .sidebar-footer {
+      margin-top: auto; padding: 12px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .icp-chip {
+      padding: 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .icp-chip-title { font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .icp-chip-sub { color: var(--muted); }
+    .health-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .dot-ok { background: var(--success); }
+    .dot-warn { background: var(--warning); }
+    .dot-err { background: var(--error); }
+    .dot-muted { background: var(--muted); }
+
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 52px; padding: 0 18px; border-bottom: 1px solid var(--border);
+      background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title { font-weight: 600; font-size: 14px; }
+    .topbar-sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 500;
+    }
+    .btn:hover { background: var(--card-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--bg); border-color: var(--error); color: var(--text); }
+    .btn-danger:hover { background: var(--card-hover); }
+
+    .toast {
+      padding: 9px 18px; border-bottom: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px;
+    }
+    .hidden { display: none !important; }
+
+    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .tri-col { flex: 1; display: grid; grid-template-columns: 270px minmax(0, 1fr) 310px; min-width: 0; }
+    .pane { min-width: 0; display: flex; flex-direction: column; }
+    .pane-queue { border-right: 1px solid var(--border); }
+    .pane-draft { border-right: 1px solid var(--border); background: var(--bg); }
+    .pane-ctx { background: var(--sidebar); }
+    .pane-header {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .filter-row { display: flex; gap: 4px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); cursor: pointer; font-size: 12px;
+    }
+    .filter-btn.active { background: var(--card); color: var(--text); border-color: var(--border); font-weight: 500; }
+
+    .queue-item {
+      width: 100%; text-align: left; padding: 12px 14px; border: 0;
+      border-bottom: 1px solid var(--border); border-left: 3px solid transparent;
+      background: transparent; cursor: pointer; display: block;
+    }
+    .queue-item:hover { background: var(--card-hover); }
+    .queue-item.selected { background: var(--card); border-left-color: var(--primary); }
+    .queue-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; color: var(--text); }
+    .queue-meta { margin-top: 4px; color: var(--muted); font-size: 12px; padding-left: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-id { margin-top: 2px; font-family: var(--mono); color: var(--muted); font-size: 12px; padding-left: 16px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
+      border-radius: 999px; font-size: 12px; font-weight: 500;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+    }
+    .pill-ok { border-color: var(--success); }
+    .pill-warn { border-color: var(--warning); }
+    .pill-err { border-color: var(--error); }
+
+    .draft-body-wrap { padding: 18px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+    .ribbon { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+    .chip {
+      padding: 3px 8px; border-radius: 6px; background: var(--card);
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip strong { color: var(--text); }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+    .field label { color: var(--muted); font-weight: 500; }
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); }
+    .textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
+    .action-bar {
+      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--card);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ctx-body { padding: 16px; display: flex; flex-direction: column; gap: 18px; font-size: 12px; }
+    .ctx-title { font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .kv { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; }
+    .kv-k { color: var(--muted); }
+    .evidence-card {
+      padding: 10px; border-radius: 8px; background: var(--card);
+      border: 1px solid var(--border); color: var(--text); line-height: 1.5; white-space: pre-wrap;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 8px; }
+    .step-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 12px; }
+    .step-left { display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .step-right { color: var(--muted); text-align: right; }
+
+    .table-wrap { overflow-x: auto; flex: 1; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    thead th {
+      padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--sidebar);
+      color: var(--muted); font-weight: 600;
+    }
+    tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tbody tr:hover { background: var(--card); }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .empty { padding: 48px 24px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty h3 { margin: 0; color: var(--text); font-size: 14px; }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 440px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 600;
+    }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    }
+
+    @media (max-width: 1080px) {
+      .tri-col { grid-template-columns: 1fr; }
+      .pane-queue, .pane-draft { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 820px) {
+      .shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+      .nav { flex-direction: row; overflow-x: auto; }
+      .nav-btn { width: auto; white-space: nowrap; }
+      .cmd-trigger, .sidebar-footer { display: none; }
+      .topbar-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="logo">S</div>
+          <div class="brand-name">Outreach Studio</div>
+        </div>
+        <button id="btn-theme" class="btn" style="padding:3px 7px;" title="Toggle theme">Theme</button>
+      </div>
+
+      <button id="btn-cmd" class="cmd-trigger">
+        <span>Quick actions…</span>
+        <span class="mono">⌘K</span>
+      </button>
+
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-btn active" data-view="inbox"><span>Inbox</span><span id="count-inbox" class="nav-count">0</span></button>
+        <button class="nav-btn" data-view="leads"><span>Leads</span><span id="count-leads" class="nav-count">0</span></button>
+        <button class="nav-btn" data-view="outbox"><span>Outbox</span><span id="count-outbox" class="nav-count">0</span></button>
+        <button class="nav-btn" data-view="activity"><span>Run History</span><span id="count-runs" class="nav-count">0</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-edit-icp" class="icp-chip" style="width:100%;text-align:left;cursor:pointer;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span class="icp-chip-title" style="margin:0;">Active ICP Rule</span>
+            <span style="color:var(--link);font-size:12px;">Edit</span>
+          </div>
+          <div id="icp-chip-summary" class="icp-chip-sub" style="margin-top:4px;">B2B software · 10–200 employees</div>
+        </button>
+        <div class="health-row">
+          <span style="display:flex;align-items:center;gap:6px;"><span id="health-dot" class="dot dot-muted"></span><span id="health-text">/health checking</span></span>
+          <button id="btn-signout" class="btn" style="padding:3px 7px;">Key</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div id="topbar-title" class="topbar-title">Approval Inbox</div>
+          <div id="topbar-sub" class="topbar-sub">Review evidence, edit drafts, and approve or reject runs</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-refresh" class="btn">Refresh</button>
+          <button id="btn-new-run" class="btn btn-primary">+ New Run</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden">
+        <span id="toast-msg"></span>
+        <button id="toast-close" class="btn" style="padding:2px 8px;">Dismiss</button>
+      </div>
+
+      <main id="workspace" class="workspace"></main>
+    </div>
+  </div>
+
+  <!-- Owner Token Modal -->
+  <div id="auth-modal" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head"><span>Owner Sign In</span></div>
+      <form id="auth-form">
+        <div class="modal-body">
+          <div class="muted">Enter your <span class="mono">OWNER_API_KEY</span> from <span class="mono">.env</span>. It is stored only in this browser tab's <span class="mono">sessionStorage</span>.</div>
+          <div class="field">
+            <label for="auth-token">Owner API Key</label>
+            <input id="auth-token" class="input mono" type="password" required placeholder="Paste OWNER_API_KEY" />
+          </div>
+          <div id="auth-error" class="hidden" style="color:var(--error);font-size:12px;"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="submit" class="btn btn-primary">Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Run Modal -->
+  <div id="run-modal" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Start Workflow Run</span>
+        <button id="btn-close-run" class="btn" style="padding:2px 8px;">Close</button>
+      </div>
+      <form id="run-form">
+        <div class="modal-body">
+          <div class="field">
+            <label for="run-lead">Lead (from PostgreSQL)</label>
+            <select id="run-lead" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="run-question">Research question (optional)</label>
+            <input id="run-question" class="input" type="text" placeholder="Leave blank to skip live research" />
+            <span class="muted">When filled, Tavily + Groq research runs before qualification (uses API credits).</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" id="btn-cancel-run" class="btn">Cancel</button>
+          <button type="submit" id="btn-submit-run" class="btn btn-primary">Run workflow</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit ICP Modal -->
+  <div id="icp-modal" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Edit Ideal Customer Profile (ICP)</span>
+        <button id="btn-close-icp" class="btn" style="padding:2px 8px;">Close</button>
+      </div>
+      <form id="icp-form">
+        <div class="modal-body">
+          <div class="muted">Saved to PostgreSQL (<span class="mono">icp_settings</span>) and used by <span class="mono">assess_fit()</span> on every new workflow run.</div>
+          <div class="field">
+            <label for="icp-industry">Target industry</label>
+            <input id="icp-industry" class="input" type="text" required placeholder="B2B software" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field">
+              <label for="icp-min">Min employees</label>
+              <input id="icp-min" class="input mono" type="number" min="0" required />
+            </div>
+            <div class="field">
+              <label for="icp-max">Max employees</label>
+              <input id="icp-max" class="input mono" type="number" min="0" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" id="btn-cancel-icp" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save ICP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Import Leads Modal -->
+  <div id="bulk-modal" class="overlay hidden">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <span>Bulk Import Leads (CSV or JSON)</span>
+        <button id="btn-close-bulk" class="btn" style="padding:2px 8px;">Close</button>
+      </div>
+      <form id="bulk-form">
+        <div class="modal-body">
+          <div class="muted">
+            Upload a <span class="mono">.csv</span> or <span class="mono">.json</span> file, or paste directly below. Duplicate IDs are skipped safely (<span class="mono">ON CONFLICT DO NOTHING</span>).
+            Expected columns/keys: <span class="mono">id, company, website, contact_name, contact_email, industry, employee_count</span>.
+          </div>
+          <div class="field">
+            <label for="bulk-file">Choose CSV or JSON file</label>
+            <input id="bulk-file" class="input" type="file" accept=".csv,.json,text/csv,application/json" />
+          </div>
+          <div class="field">
+            <label for="bulk-text">Or paste CSV / JSON</label>
+            <textarea id="bulk-text" class="textarea mono" style="min-height:150px;font-size:12px;" placeholder="id,company,website,contact_name,contact_email,industry,employee_count&#10;lead-3,Acme Cloud,acme.example,Priya Demo,priya@acme.example,B2B software,45"></textarea>
+          </div>
+          <div id="bulk-preview" class="muted" style="font-size:12px;">No rows parsed yet.</div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" id="btn-cancel-bulk" class="btn">Cancel</button>
+          <button type="submit" id="btn-submit-bulk" class="btn btn-primary" disabled>Import Leads</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div id="cmd-modal" class="overlay hidden" style="align-items:flex-start;padding-top:80px;">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head" style="gap:8px;">
+        <input id="cmd-input" class="input" type="text" placeholder="Jump to view or start a run…" />
+        <button id="btn-close-cmd" class="btn" style="padding:4px 8px;">Esc</button>
+      </div>
+      <div id="cmd-list" class="modal-body" style="gap:4px;padding:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const PENDING_THREADS_KEY = "outreach_pending_threads_v1";
+    const TOKEN_KEY = "outreach_owner_token";
+
+    const state = {
+      view: "inbox",
+      inboxFilter: "pending",
+      token: sessionStorage.getItem(TOKEN_KEY) || "",
+      leads: [],
+      leadSets: [],
+      selectedLeadIds: new Set(),
+      icp: { industry: "B2B software", min_employees: 10, max_employees: 200 },
+      runs: [],
+      outbox: [],
+      pendingMap: loadPendingMap(),
+      selectedId: null,
+      showAddLead: false,
+      busy: false,
+      editCache: {}
+    };
+
+    function loadPendingMap() {
+      try {
+        return JSON.parse(localStorage.getItem(PENDING_THREADS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function savePendingMap() {
+      localStorage.setItem(PENDING_THREADS_KEY, JSON.stringify(state.pendingMap));
+    }
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function toast(msg, kind = "info") {
+      const box = document.getElementById("toast");
+      const label = document.getElementById("toast-msg");
+      const dotCls = kind === "ok" ? "dot-ok" : kind === "warn" ? "dot-warn" : kind === "err" ? "dot-err" : "dot-muted";
+      label.innerHTML = `<span class="dot ${dotCls}" style="margin-right:8px;vertical-align:middle;"></span>${esc(msg)}`;
+      box.classList.remove("hidden");
+    }
+
+    document.getElementById("toast-close").addEventListener("click", () => {
+      document.getElementById("toast").classList.add("hidden");
+    });
+
+    async function apiFetch(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+      if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+
+      const res = await fetch(path, { ...options, headers });
+      if (res.status === 401 || res.status === 503) {
+        const data = await res.json().catch(() => ({}));
+        if (path !== "/health") {
+          openAuthModal(data.detail || "Authentication required.");
+        }
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    function openAuthModal(errMsg = "") {
+      const el = document.getElementById("auth-error");
+      el.textContent = errMsg;
+      el.classList.toggle("hidden", !errMsg);
+      document.getElementById("auth-token").value = "";
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.token = document.getElementById("auth-token").value.trim();
+      sessionStorage.setItem(TOKEN_KEY, state.token);
+      document.getElementById("auth-modal").classList.add("hidden");
+      await refreshAll();
+    });
+
+    document.getElementById("btn-signout").addEventListener("click", () => {
+      sessionStorage.removeItem(TOKEN_KEY);
+      state.token = "";
+      openAuthModal();
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    });
+
+    function computeFit(lead) {
+      if (!lead) return { status: "unknown", reason: "Lead missing." };
+      const ind = lead.industry;
+      const emp = lead.employee_count;
+      const target = state.icp.industry;
+      const minE = state.icp.min_employees;
+      const maxE = state.icp.max_employees;
+      if (ind === null || ind === undefined || emp === null || emp === undefined) {
+        return { status: "unknown", reason: "Industry or employee count is missing." };
+      }
+      if (typeof ind !== "string" || !ind.trim() || !Number.isInteger(emp)) {
+        return { status: "unknown", reason: "Industry or employee count is invalid." };
+      }
+      if (ind.toLowerCase() === target.toLowerCase() && emp >= minE && emp <= maxE) {
+        return { status: "fit", reason: `${target} company with ${minE}–${maxE} employees.` };
+      }
+      return { status: "not_fit", reason: `Outside target ICP (${target}, ${minE}–${maxE} employees).` };
+    }
+
+    function statusOfRun(run) {
+      if (run.outbox_status) return run.outbox_status;
+      if (run.decision) return run.decision;
+      return "awaiting_approval";
+    }
+
+    function statusPill(status) {
+      const map = {
+        awaiting_approval: ["pill-warn", "dot-warn", "Needs review"],
+        queued: ["pill-ok", "dot-ok", "Queued"],
+        approved: ["pill-ok", "dot-ok", "Approved"],
+        fit: ["pill-ok", "dot-ok", "Fit"],
+        rejected: ["pill-err", "dot-err", "Rejected"],
+        not_fit: ["", "dot-muted", "Not fit"],
+        unknown: ["pill-warn", "dot-warn", "Unknown"]
+      };
+      const [cls, dot, label] = map[status] || ["", "dot-muted", status];
+      return `<span class="pill ${cls}"><span class="dot ${dot}"></span>${esc(label)}</span>`;
+    }
+
+    async function checkHealth() {
+      const dot = document.getElementById("health-dot");
+      const text = document.getElementById("health-text");
+      try {
+        const res = await fetch("/health");
+        if (res.ok) {
+          dot.className = "dot dot-ok";
+          text.textContent = "/health ok";
+        } else {
+          dot.className = "dot dot-err";
+          text.textContent = "/health degraded";
+        }
+      } catch {
+        dot.className = "dot dot-err";
+        text.textContent = "/health offline";
+      }
+    }
+
+    async function refreshAll() {
+      await checkHealth();
+      if (!state.token) {
+        openAuthModal();
+        renderAll();
+        return;
+      }
+      try {
+        const [leadsData, runsData, outboxData, icpData, setsData] = await Promise.all([
+          apiFetch("/leads"),
+          apiFetch("/runs"),
+          apiFetch("/outbox"),
+          apiFetch("/icp"),
+          apiFetch("/lead-sets")
+        ]);
+        state.leads = leadsData.leads || [];
+        state.runs = runsData.runs || [];
+        state.outbox = outboxData.messages || [];
+        if (icpData && icpData.icp) state.icp = icpData.icp;
+        state.leadSets = setsData.lead_sets || [];
+
+        // Drop pending thread metadata for drafts that already have a decision
+        let changed = false;
+        for (const run of state.runs) {
+          if (run.decision && state.pendingMap[run.draft_id]) {
+            delete state.pendingMap[run.draft_id];
+            changed = true;
+          }
+        }
+        if (changed) savePendingMap();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+      renderAll();
+    }
+
+    function filteredRuns() {
+      if (state.inboxFilter === "pending") {
+        return state.runs.filter((r) => statusOfRun(r) === "awaiting_approval");
+      }
+      if (state.inboxFilter === "decided") {
+        return state.runs.filter((r) => statusOfRun(r) !== "awaiting_approval");
+      }
+      return state.runs;
+    }
+
+    function renderChrome() {
+      const pendingCount = state.runs.filter((r) => statusOfRun(r) === "awaiting_approval").length;
+      document.getElementById("count-inbox").textContent = pendingCount;
+      document.getElementById("count-leads").textContent = state.leads.length;
+      document.getElementById("count-outbox").textContent = state.outbox.length;
+      document.getElementById("count-runs").textContent = state.runs.length;
+
+      const icpSummary = document.getElementById("icp-chip-summary");
+      if (icpSummary) {
+        icpSummary.textContent = `${state.icp.industry} · ${state.icp.min_employees}–${state.icp.max_employees} employees`;
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === state.view);
+      });
+
+      const titles = {
+        inbox: ["Approval Inbox", "Review evidence, edit drafts, approve or reject"],
+        leads: ["Leads", "PostgreSQL leads & ICP fit"],
+        outbox: ["Outbox", "Approved messages queued in PostgreSQL"],
+        activity: ["Run History", "Persisted drafts, decisions & outbox state"]
+      };
+      document.getElementById("topbar-title").textContent = titles[state.view][0];
+      document.getElementById("topbar-sub").textContent = titles[state.view][1];
+    }
+
+    function renderInbox() {
+      const ws = document.getElementById("workspace");
+      const list = filteredRuns();
+      const active = list.find((r) => r.draft_id === state.selectedId) || list[0] || null;
+      if (active) state.selectedId = active.draft_id;
+
+      const meta = active ? state.pendingMap[active.draft_id] : null;
+      const st = active ? statusOfRun(active) : null;
+      const isPending = active && st === "awaiting_approval";
+      const canResume = Boolean(isPending && meta && meta.thread_id);
+      const cached = active ? state.editCache[active.draft_id] : null;
+      const subjectVal = cached ? cached.subject : (active ? active.subject : "");
+      const bodyVal = cached ? cached.body : (active ? active.body : "");
+
+      ws.innerHTML = `
+        <div class="tri-col">
+          <!-- Column 1: Queue -->
+          <section class="pane pane-queue">
+            <div class="pane-header">
+              <div class="filter-row">
+                ${[["pending", "Needs review"], ["all", "All"], ["decided", "Reviewed"]].map(([k, lbl]) =>
+                  `<button class="filter-btn ${state.inboxFilter === k ? "active" : ""}" data-filter="${k}">${lbl}</button>`
+                ).join("")}
+              </div>
+            </div>
+            <div style="flex:1;">
+              ${list.length ? list.map((r) => {
+                const rst = statusOfRun(r);
+                const dot = rst === "awaiting_approval" ? "dot-warn" : rst === "rejected" ? "dot-err" : "dot-ok";
+                const sel = active && r.draft_id === active.draft_id ? "selected" : "";
+                return `
+                  <button class="queue-item ${sel}" data-draft="${esc(r.draft_id)}">
+                    <div class="queue-top">
+                      <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                        <span class="dot ${dot}"></span>
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.company)}</span>
+                      </span>
+                    </div>
+                    <div class="queue-meta">${esc(r.contact_name || "")} · ${esc(rst)}</div>
+                    <div class="queue-id">${esc(r.draft_id.slice(0, 13))}</div>
+                  </button>
+                `;
+              }).join("") : `
+                <div class="empty">
+                  <h3>No drafts here</h3>
+                  <p style="margin:0;">Start a workflow run for a fit lead to review it here.</p>
+                </div>
+              `}
+            </div>
+          </section>
+
+          <!-- Column 2: Draft Canvas -->
+          <section class="pane pane-draft">
+            ${active ? `
+              <div class="pane-header">
+                <div style="min-width:0;">
+                  <div style="font-weight:600;font-size:14px;">${esc(active.company)}</div>
+                  <div class="muted mono" style="font-size:12px;">To: ${esc(active.to)}</div>
+                </div>
+                ${statusPill(st)}
+              </div>
+
+              <div class="draft-body-wrap">
+                <div class="ribbon">
+                  <span class="chip">Lead: <strong>${esc(active.lead_id)}</strong></span>
+                  <span class="chip mono">${esc(active.draft_id.slice(0, 13))}</span>
+                  ${meta && meta.thread_id ? `<span class="chip mono">thread: ${esc(meta.thread_id)}</span>` : ""}
+                </div>
+
+                <div class="field">
+                  <label for="draft-subject">Subject</label>
+                  <input id="draft-subject" class="input" type="text" value="${esc(subjectVal)}" ${isPending ? "" : "disabled"} />
+                </div>
+                <div class="field" style="flex:1;">
+                  <label for="draft-body">Message body</label>
+                  <textarea id="draft-body" class="textarea" ${isPending ? "" : "disabled"}>${esc(bodyVal)}</textarea>
+                </div>
+              </div>
+
+              ${isPending ? `
+                <div class="action-bar">
+                  <div class="muted" style="font-size:12px;">
+                    ${canResume
+                      ? "Edits are saved to PostgreSQL before resuming."
+                      : "Started outside this browser (no thread ID saved). Run via <span class='mono'>+ New Run</span> to approve from UI."}
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button id="btn-save-draft" class="btn" ${canResume ? "" : ""}>Save Edit</button>
+                    <button id="btn-reject" class="btn btn-danger" ${canResume ? "" : "disabled"}>Reject</button>
+                    <button id="btn-approve" class="btn btn-primary" ${canResume ? "" : "disabled"}>Approve &amp; Queue</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="action-bar">
+                  <span class="muted" style="font-size:12px;">Decision recorded in PostgreSQL: <strong style="color:var(--text);">${esc(st)}</strong>. Draft is locked.</span>
+                </div>
+              `}
+            ` : `
+              <div class="empty" style="flex:1;justify-content:center;">
+                <h3>Inbox clear</h3>
+                <p style="margin:0;">Click <strong>+ New Run</strong> to start a LangGraph workflow.</p>
+                <button id="btn-empty-run" class="btn btn-primary">+ New Run</button>
+              </div>
+            `}
+          </section>
+
+          <!-- Column 3: Context & Proof -->
+          <aside class="pane pane-ctx">
+            ${active ? `
+              <div class="ctx-body">
+                <div>
+                  <div class="ctx-title">Account Context</div>
+                  <div class="kv">
+                    <span class="kv-k">Industry</span><span>${esc(active.industry || "missing")}</span>
+                    <span class="kv-k">Employees</span><span class="mono">${esc(active.employee_count ?? "—")}</span>
+                    <span class="kv-k">Contact</span><span>${esc(active.contact_name || "—")}</span>
+                    <span class="kv-k">Created</span><span class="mono">${esc((active.created_at || "").slice(0, 19).replace("T", " "))}</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="ctx-title">Research Summary</div>
+                  <div class="evidence-card">${esc(meta && meta.research_summary ? meta.research_summary : "No research summary stored for this run (research skipped or started before Phase 8).")}</div>
+                </div>
+
+                <div>
+                  <div class="ctx-title">Workflow State</div>
+                  <div class="timeline">
+                    <div class="step-row"><span class="step-left"><span class="dot dot-ok"></span>lookup</span><span class="step-right">${esc(active.lead_id)}</span></div>
+                    <div class="step-row"><span class="step-left"><span class="dot dot-ok"></span>qualify</span><span class="step-right">fit</span></div>
+                    <div class="step-row"><span class="step-left"><span class="dot dot-ok"></span>draft</span><span class="step-right">saved</span></div>
+                    <div class="step-row"><span class="step-left"><span class="dot ${st === "awaiting_approval" ? "dot-warn" : st === "rejected" ? "dot-err" : "dot-ok"}"></span>approval</span><span class="step-right">${esc(st === "awaiting_approval" ? "paused" : active.decision || st)}</span></div>
+                    <div class="step-row"><span class="step-left"><span class="dot ${active.outbox_status ? "dot-ok" : "dot-muted"}"></span>deliver</span><span class="step-right">${esc(active.outbox_status || "waiting")}</span></div>
+                  </div>
+                </div>
+              </div>
+            ` : `<div class="ctx-body muted">Select a draft to inspect account context and workflow state.</div>`}
+          </aside>
+        </div>
+      `;
+
+      ws.querySelectorAll(".filter-btn").forEach((b) => {
+        b.addEventListener("click", () => { state.inboxFilter = b.dataset.filter; renderInbox(); });
+      });
+      ws.querySelectorAll(".queue-item").forEach((b) => {
+        b.addEventListener("click", () => { state.selectedId = b.dataset.draft; renderInbox(); });
+      });
+      const emptyBtn = document.getElementById("btn-empty-run");
+      if (emptyBtn) emptyBtn.addEventListener("click", openRunModal);
+
+      if (active && isPending) {
+        const subjEl = document.getElementById("draft-subject");
+        const bodyEl = document.getElementById("draft-body");
+        const saveLocal = () => {
+          state.editCache[active.draft_id] = { subject: subjEl.value, body: bodyEl.value };
+        };
+        subjEl.addEventListener("input", saveLocal);
+        bodyEl.addEventListener("input", saveLocal);
+
+        document.getElementById("btn-save-draft").addEventListener("click", async () => {
+          try {
+            await apiFetch(`/drafts/${active.draft_id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ subject: subjEl.value, body: bodyEl.value })
+            });
+            delete state.editCache[active.draft_id];
+            toast("Draft updated in PostgreSQL.", "ok");
+            await refreshAll();
+          } catch (err) { toast(err.message, "err"); }
+        });
+
+        if (canResume) {
+          document.getElementById("btn-approve").addEventListener("click", async () => {
+            await handleResume(active, meta.thread_id, "APPROVE", subjEl.value, bodyEl.value);
+          });
+          document.getElementById("btn-reject").addEventListener("click", async () => {
+            await handleResume(active, meta.thread_id, "REJECT", subjEl.value, bodyEl.value);
+          });
+        }
+      }
+    }
+
+    async function handleResume(run, threadId, decision, subject, body) {
+      if (state.busy) return;
+      state.busy = true;
+      try {
+        if (decision === "APPROVE") {
+          await apiFetch(`/drafts/${run.draft_id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ subject, body })
+          });
+        }
+        const res = await apiFetch(`/workflows/${threadId}/resume`, {
+          method: "POST",
+          body: JSON.stringify({ decision })
+        });
+        delete state.pendingMap[run.draft_id];
+        delete state.editCache[run.draft_id];
+        savePendingMap();
+        toast(
+          res.status === "queued" || res.status === "already_queued"
+            ? `Approved & queued ${run.company} (status: ${res.status}).`
+            : `Rejected ${run.company} — not queued.`,
+          res.status === "rejected" ? "warn" : "ok"
+        );
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        state.busy = false;
+      }
+    }
+
+    function renderLeads() {
+      const ws = document.getElementById("workspace");
+      const checkedCount = state.selectedLeadIds.size;
+      ws.innerHTML = `
+        <div class="pane-header">
+          <div class="muted">
+            Active ICP: <strong style="color:var(--text);">${esc(state.icp.industry)}, ${state.icp.min_employees}–${state.icp.max_employees} employees</strong>
+            <button id="btn-inline-icp" class="btn" style="margin-left:8px;padding:3px 8px;">Edit ICP</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-open-bulk" class="btn">Bulk Import</button>
+            <button id="btn-toggle-lead" class="btn">+ Add Lead</button>
+          </div>
+        </div>
+        ${state.showAddLead ? `
+          <form id="lead-form" style="padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card);display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+            <input id="l-id" class="input mono" required placeholder="lead-3" />
+            <input id="l-company" class="input" required placeholder="Company" />
+            <input id="l-name" class="input" placeholder="Contact name" />
+            <input id="l-email" class="input" type="email" placeholder="email@example.com" />
+            <input id="l-ind" class="input" placeholder="Industry" value="${esc(state.icp.industry)}" />
+            <input id="l-emp" class="input" type="number" min="0" placeholder="Employees" value="50" />
+            <button type="submit" class="btn btn-primary">Save</button>
+          </form>
+        ` : ""}
+        <div style="padding:10px 16px;border-bottom:1px solid var(--border);background:var(--sidebar);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <form id="lead-set-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <input id="set-name" class="input" style="width:200px;padding:5px 9px;" placeholder="New lead set name" ${checkedCount ? "" : "disabled"} />
+            <button type="submit" class="btn" ${checkedCount ? "" : "disabled"}>Save set (${checkedCount} selected)</button>
+          </form>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
+            ${state.leadSets.length ? state.leadSets.map((s) => `
+              <span class="chip" style="display:inline-flex;align-items:center;gap:8px;" title="${esc(s.lead_ids.join(', '))}">
+                <strong>${esc(s.name)}</strong>
+                <span class="mono muted">${esc(s.lead_ids.join(", "))}</span>
+                <button class="btn btn-primary btn-run-set" data-set="${esc(s.id)}" style="padding:2px 8px;">Run batch</button>
+              </span>
+            `).join("") : `<span class="muted">No lead sets saved yet — check rows to create one.</span>`}
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;"></th><th>Company</th><th>Contact</th><th>Industry</th><th>Employees</th><th>ICP Fit</th><th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.leads.map((l) => {
+                const fit = computeFit(l);
+                const checked = state.selectedLeadIds.has(l.id) ? "checked" : "";
+                return `
+                  <tr>
+                    <td><input type="checkbox" class="lead-check" data-lead="${esc(l.id)}" ${checked} /></td>
+                    <td><div style="font-weight:600;">${esc(l.company)}</div><div class="mono muted">${esc(l.id)}</div></td>
+                    <td>${esc(l.contact_name || "—")}<div class="mono muted">${esc(l.contact_email || "")}</div></td>
+                    <td>${esc(l.industry || "missing")}</td>
+                    <td class="mono">${esc(l.employee_count ?? "—")}</td>
+                    <td>${statusPill(fit.status)}</td>
+                    <td style="text-align:right;"><button class="btn btn-run-row" data-lead="${esc(l.id)}">Run</button></td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById("btn-inline-icp").addEventListener("click", openIcpModal);
+      document.getElementById("btn-open-bulk").addEventListener("click", openBulkModal);
+      document.getElementById("btn-toggle-lead").addEventListener("click", () => {
+        state.showAddLead = !state.showAddLead; renderLeads();
+      });
+      ws.querySelectorAll(".lead-check").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.selectedLeadIds.add(cb.dataset.lead);
+          else state.selectedLeadIds.delete(cb.dataset.lead);
+          renderLeads();
+        });
+      });
+      document.getElementById("lead-set-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("set-name").value.trim();
+        if (!name || !state.selectedLeadIds.size) return;
+        try {
+          await apiFetch("/lead-sets", {
+            method: "POST",
+            body: JSON.stringify({ name, lead_ids: Array.from(state.selectedLeadIds) })
+          });
+          state.selectedLeadIds.clear();
+          toast(`Saved lead set "${name}".`, "ok");
+          await refreshAll();
+        } catch (err) { toast(err.message, "err"); }
+      });
+      ws.querySelectorAll(".btn-run-set").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          btn.textContent = "Running…";
+          try {
+            const res = await apiFetch(`/lead-sets/${btn.dataset.set}/run`, {
+              method: "POST",
+              body: JSON.stringify({ question: null })
+            });
+            let paused = 0;
+            let stopped = 0;
+            let firstDraft = null;
+            for (const item of res.results || []) {
+              if (item.status === "awaiting_approval" && item.approval) {
+                paused += 1;
+                const dId = item.approval.draft_id;
+                if (!firstDraft) firstDraft = dId;
+                state.pendingMap[dId] = {
+                  thread_id: item.thread_id,
+                  research_summary: item.research_summary || null,
+                  fit: item.fit || null
+                };
+              } else {
+                stopped += 1;
+              }
+            }
+            savePendingMap();
+            toast(`Batch "${res.name}": ${paused} paused for review, ${stopped} stopped.`, "ok");
+            if (firstDraft) {
+              state.view = "inbox";
+              state.inboxFilter = "pending";
+              state.selectedId = firstDraft;
+            }
+            await refreshAll();
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = "Run batch";
+            toast(err.message, "err");
+          }
+        });
+      });
+      const form = document.getElementById("lead-form");
+      if (form) {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const rawEmp = document.getElementById("l-emp").value.trim();
+          try {
+            await apiFetch("/leads", {
+              method: "POST",
+              body: JSON.stringify({
+                id: document.getElementById("l-id").value.trim(),
+                company: document.getElementById("l-company").value.trim(),
+                contact_name: document.getElementById("l-name").value.trim() || null,
+                contact_email: document.getElementById("l-email").value.trim() || null,
+                industry: document.getElementById("l-ind").value.trim() || null,
+                employee_count: rawEmp === "" ? null : Number(rawEmp)
+              })
+            });
+            state.showAddLead = false;
+            toast("Lead saved to PostgreSQL.", "ok");
+            await refreshAll();
+          } catch (err) { toast(err.message, "err"); }
+        });
+      }
+      ws.querySelectorAll(".btn-run-row").forEach((b) => {
+        b.addEventListener("click", () => openRunModal(b.dataset.lead));
+      });
+    }
+
+    function renderOutbox() {
+      const ws = document.getElementById("workspace");
+      if (!state.outbox.length) {
+        ws.innerHTML = `<div class="empty"><h3>Outbox is empty</h3><p style="margin:0;">Only explicitly approved drafts appear here.</p></div>`;
+        return;
+      }
+      ws.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject</th><th>Recipient</th><th>Status</th><th>Draft ID</th><th>Queued</th></tr></thead>
+            <tbody>
+              ${state.outbox.map((m) => `
+                <tr>
+                  <td><div style="font-weight:600;">${esc(m.subject)}</div><div class="muted" style="margin-top:4px;white-space:pre-wrap;max-width:460px;">${esc(m.body)}</div></td>
+                  <td class="mono">${esc(m.to)}</td>
+                  <td>${statusPill(m.status)}</td>
+                  <td class="mono muted">${esc(m.draft_id.slice(0, 13))}</td>
+                  <td class="mono muted">${esc((m.queued_at || "").slice(0, 19).replace("T", " "))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderActivity() {
+      const ws = document.getElementById("workspace");
+      ws.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Company</th><th>Draft ID</th><th>Status</th><th>Recipient</th><th>Created</th></tr></thead>
+            <tbody>
+              ${state.runs.map((r) => `
+                <tr>
+                  <td><div style="font-weight:600;">${esc(r.company)}</div><div class="mono muted">${esc(r.lead_id)}</div></td>
+                  <td class="mono muted">${esc(r.draft_id.slice(0, 13))}</td>
+                  <td>${statusPill(statusOfRun(r))}</td>
+                  <td class="mono">${esc(r.to)}</td>
+                  <td class="mono muted">${esc((r.created_at || "").slice(0, 19).replace("T", " "))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderChrome();
+      if (state.view === "inbox") renderInbox();
+      else if (state.view === "leads") renderLeads();
+      else if (state.view === "outbox") renderOutbox();
+      else renderActivity();
+    }
+
+    function openRunModal(preselectLeadId = null) {
+      const sel = document.getElementById("run-lead");
+      sel.innerHTML = state.leads.map((l) => {
+        const fit = computeFit(l);
+        return `<option value="${esc(l.id)}" ${l.id === preselectLeadId ? "selected" : ""}>${esc(l.company)} (${esc(l.id)} · ${fit.status})</option>`;
+      }).join("");
+      document.getElementById("run-question").value = "";
+      document.getElementById("run-modal").classList.remove("hidden");
+    }
+
+    function closeRunModal() {
+      document.getElementById("run-modal").classList.add("hidden");
+    }
+
+    document.getElementById("btn-new-run").addEventListener("click", () => openRunModal());
+    document.getElementById("btn-close-run").addEventListener("click", closeRunModal);
+    document.getElementById("btn-cancel-run").addEventListener("click", closeRunModal);
+    document.getElementById("btn-refresh").addEventListener("click", refreshAll);
+
+    document.getElementById("run-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const leadId = document.getElementById("run-lead").value;
+      const q = document.getElementById("run-question").value.trim();
+      const btn = document.getElementById("btn-submit-run");
+      btn.disabled = true;
+      btn.textContent = "Running…";
+      try {
+        const res = await apiFetch("/workflows/start", {
+          method: "POST",
+          body: JSON.stringify({ lead_id: leadId, question: q || null })
+        });
+        closeRunModal();
+        if (res.status === "awaiting_approval" && res.approval) {
+          const draftId = res.approval.draft_id;
+          state.pendingMap[draftId] = {
+            thread_id: res.thread_id,
+            research_summary: res.research_summary || null,
+            fit: res.fit || null
+          };
+          savePendingMap();
+          state.view = "inbox";
+          state.inboxFilter = "pending";
+          state.selectedId = draftId;
+          toast(`Paused at approval (thread ${res.thread_id}).`, "ok");
+        } else {
+          toast(`Run finished with status: ${res.status}`, res.status === "not_fit" || res.status === "unknown" ? "warn" : "info");
+        }
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run workflow";
+      }
+    });
+
+    function openIcpModal() {
+      document.getElementById("icp-industry").value = state.icp.industry;
+      document.getElementById("icp-min").value = state.icp.min_employees;
+      document.getElementById("icp-max").value = state.icp.max_employees;
+      document.getElementById("icp-modal").classList.remove("hidden");
+    }
+    function closeIcpModal() { document.getElementById("icp-modal").classList.add("hidden"); }
+    document.getElementById("btn-edit-icp").addEventListener("click", openIcpModal);
+    document.getElementById("btn-close-icp").addEventListener("click", closeIcpModal);
+    document.getElementById("btn-cancel-icp").addEventListener("click", closeIcpModal);
+    document.getElementById("icp-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/icp", {
+          method: "PUT",
+          body: JSON.stringify({
+            industry: document.getElementById("icp-industry").value.trim(),
+            min_employees: Number(document.getElementById("icp-min").value),
+            max_employees: Number(document.getElementById("icp-max").value)
+          })
+        });
+        state.icp = res.icp;
+        closeIcpModal();
+        toast(`Saved ICP: ${state.icp.industry} (${state.icp.min_employees}–${state.icp.max_employees} employees).`, "ok");
+        renderAll();
+      } catch (err) { toast(err.message, "err"); }
+    });
+
+    // Bulk Import (CSV or JSON)
+    let parsedBulkLeads = [];
+
+    function parseCsvLine(line) {
+      const cells = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          cells.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cells.push(cur.trim());
+      return cells;
+    }
+
+    function normalizeLeadRow(raw) {
+      const id = String(raw.id ?? "").trim();
+      const company = String(raw.company ?? "").trim();
+      if (!id || !company) return null;
+      const empRaw = raw.employee_count;
+      let emp = null;
+      if (empRaw !== undefined && empRaw !== null && String(empRaw).trim() !== "") {
+        const n = Number(empRaw);
+        if (Number.isInteger(n) && n >= 0) emp = n;
+      }
+      return {
+        id,
+        company,
+        website: raw.website ? String(raw.website).trim() || null : null,
+        contact_name: raw.contact_name ? String(raw.contact_name).trim() || null : null,
+        contact_email: raw.contact_email ? String(raw.contact_email).trim() || null : null,
+        industry: raw.industry ? String(raw.industry).trim() || null : null,
+        employee_count: emp
+      };
+    }
+
+    function parseBulkText(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return { leads: [], error: "" };
+      if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          const leads = arr.map(normalizeLeadRow).filter(Boolean);
+          return { leads, error: leads.length ? "" : "JSON parsed, but no rows had both 'id' and 'company'." };
+        } catch (err) {
+          return { leads: [], error: `Invalid JSON: ${err.message}` };
+        }
+      }
+      const lines = trimmed.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) {
+        return { leads: [], error: "CSV needs a header row and at least one data row." };
+      }
+      const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
+      const leads = [];
+      for (const line of lines.slice(1)) {
+        const vals = parseCsvLine(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = vals[i] ?? ""; });
+        const norm = normalizeLeadRow(obj);
+        if (norm) leads.push(norm);
+      }
+      return { leads, error: leads.length ? "" : "CSV parsed, but no rows had both 'id' and 'company'." };
+    }
+
+    function updateBulkPreview() {
+      const preview = document.getElementById("bulk-preview");
+      const btn = document.getElementById("btn-submit-bulk");
+      const { leads, error } = parseBulkText(document.getElementById("bulk-text").value);
+      parsedBulkLeads = leads;
+      if (error) {
+        preview.style.color = "var(--error)";
+        preview.textContent = error;
+        btn.disabled = true;
+      } else if (!leads.length) {
+        preview.style.color = "var(--muted)";
+        preview.textContent = "No rows parsed yet.";
+        btn.disabled = true;
+      } else {
+        preview.style.color = "var(--success)";
+        preview.textContent = `Ready to import ${leads.length} lead(s) (max 500 per upload).`;
+        btn.disabled = leads.length > 500;
+      }
+    }
+
+    function openBulkModal() {
+      document.getElementById("bulk-file").value = "";
+      document.getElementById("bulk-text").value = "";
+      parsedBulkLeads = [];
+      updateBulkPreview();
+      document.getElementById("bulk-modal").classList.remove("hidden");
+    }
+    function closeBulkModal() { document.getElementById("bulk-modal").classList.add("hidden"); }
+    document.getElementById("btn-close-bulk").addEventListener("click", closeBulkModal);
+    document.getElementById("btn-cancel-bulk").addEventListener("click", closeBulkModal);
+    document.getElementById("bulk-text").addEventListener("input", updateBulkPreview);
+    document.getElementById("bulk-file").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("bulk-text").value = String(reader.result || "");
+        updateBulkPreview();
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById("bulk-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!parsedBulkLeads.length) return;
+      const btn = document.getElementById("btn-submit-bulk");
+      btn.disabled = true;
+      btn.textContent = "Importing…";
+      try {
+        const res = await apiFetch("/leads/bulk", {
+          method: "POST",
+          body: JSON.stringify({ leads: parsedBulkLeads })
+        });
+        closeBulkModal();
+        toast(`Imported ${res.inserted} lead(s), skipped ${res.skipped} duplicate(s).`, "ok");
+        await refreshAll();
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.textContent = "Import Leads";
+        btn.disabled = false;
+      }
+    });
+
+    // Command palette
+    const cmdActions = [
+      { label: "Go to Approval Inbox", run: () => { state.view = "inbox"; renderAll(); } },
+      { label: "Go to Leads", run: () => { state.view = "leads"; renderAll(); } },
+      { label: "Go to Outbox", run: () => { state.view = "outbox"; renderAll(); } },
+      { label: "Go to Run History", run: () => { state.view = "activity"; renderAll(); } },
+      { label: "Edit ICP rules…", run: () => openIcpModal() },
+      { label: "Start new workflow run…", run: () => openRunModal() },
+      { label: "Refresh data from PostgreSQL", run: () => refreshAll() },
+      { label: "Toggle Dark / Light theme", run: () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; } }
+    ];
+    function openCmd() {
+      document.getElementById("cmd-modal").classList.remove("hidden");
+      const inp = document.getElementById("cmd-input");
+      inp.value = "";
+      renderCmd("");
+      inp.focus();
+    }
+    function closeCmd() { document.getElementById("cmd-modal").classList.add("hidden"); }
+    function renderCmd(q) {
+      const box = document.getElementById("cmd-list");
+      const matches = cmdActions.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()));
+      box.innerHTML = matches.map((a) => `<button class="btn" style="text-align:left;width:100%;" data-idx="${cmdActions.indexOf(a)}">${esc(a.label)}</button>`).join("");
+      box.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => { closeCmd(); cmdActions[Number(b.dataset.idx)].run(); });
+      });
+    }
+    document.getElementById("btn-cmd").addEventListener("click", openCmd);
+    document.getElementById("btn-close-cmd").addEventListener("click", closeCmd);
+    document.getElementById("cmd-input").addEventListener("input", (e) => renderCmd(e.target.value));
+
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.addEventListener("click", () => { state.view = b.dataset.view; renderAll(); });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault(); openCmd(); return;
+      }
+      if (e.key === "Escape") { closeCmd(); closeRunModal(); closeIcpModal(); closeBulkModal(); return; }
+      const tag = document.activeElement?.tagName;
+      if (state.view === "inbox" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
+        const list = filteredRuns();
+        if (!list.length) return;
+        const idx = list.findIndex((r) => r.draft_id === state.selectedId);
+        if (e.key.toLowerCase() === "j") { state.selectedId = list[(idx + 1) % list.length].draft_id; renderInbox(); }
+        if (e.key.toLowerCase() === "k") { state.selectedId = list[(idx - 1 + list.length) % list.length].draft_id; renderInbox(); }
+      }
+    });
+
+    refreshAll();
+  </script>
+</body>
+</html>

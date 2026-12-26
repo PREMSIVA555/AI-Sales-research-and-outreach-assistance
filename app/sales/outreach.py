@@ -1,8 +1,8 @@
 from app.sales.fit import assess_fit
 
 
-def draft_outreach(lead: dict) -> dict:
-    fit = assess_fit(lead)
+def draft_outreach(lead: dict, icp: dict | None = None) -> dict:
+    fit = assess_fit(lead, icp)
 
     if fit["status"] != "fit":
         raise ValueError(f"Cannot draft outreach: fit status is {fit['status']}.")
