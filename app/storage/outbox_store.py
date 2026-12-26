@@ -55,3 +55,22 @@ def list_outbox_messages() -> list[dict]:
                 """
             )
             return cursor.fetchall()
+
+
+def mark_outbox_status(draft_id: str, status: str) -> dict | None:
+    if status not in {"queued", "sent", "failed"}:
+        raise ValueError("Outbox status must be queued, sent, or failed.")
+
+    with connect_db() as connection:
+        with connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                UPDATE outbox_messages
+                SET status = %s
+                WHERE draft_id = %s::uuid
+                RETURNING draft_id::text AS draft_id, lead_id,
+                          recipient AS "to", subject, body, status, queued_at
+                """,
+                (status, draft_id),
+            )
+            return cursor.fetchone()

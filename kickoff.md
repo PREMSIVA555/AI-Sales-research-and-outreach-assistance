@@ -6,7 +6,7 @@ Last updated: 26 December 2026. This document records what we have built and ver
 
 One Python project grows from a reliable model call into a sales research and outreach system. The intended flow is: research a company, decide whether a lead fits an ideal customer profile (ICP), prepare a message, wait for the owner's approval, and then deliver it. Each phase builds on the previous one and has its own feature commit and pull request.
 
-Today, Phases 1–7 and the `app/` package refactor are merged into `main`. Phase 8 is complete locally on `phase-8--web-ui` and ready to commit.
+Today, Phases 1–8 and the `app/` package refactor are merged into `main`. Phase 9 (MCP email delivery) is built on `phase-9--mcp-email`.
 
 ## How we work together
 
@@ -28,7 +28,8 @@ Today, Phases 1–7 and the `app/` package refactor are merged into `main`. Phas
 | 5. Durable workflow | `186cc03` | Merged | LangGraph workflow with `interrupt()` pause/resume, Postgres checkpointing, `RetryPolicy`, and duplicate-send protection. |
 | 6. Evals and tracing | `f9224f9` | Merged | 13-case offline safety/grounding eval suite and optional Langfuse `5.3.0` tracing verified live. |
 | 7. Safe local service | `1cef763` | Merged | FastAPI service with `/health`, owner Bearer auth, rate limiting, Docker Compose (`db` + `api`), GitHub Actions CI, and AWS deploy/alert notes. |
-| 8. Integrated owner dashboard | Not committed | Ready to commit | Zero-CDN tri-column dashboard wired to FastAPI, editable PostgreSQL ICP, lead-set batch runs, `48/48` tests, `13/13` evals, and `README.md` with architecture and sanitized failed runs. |
+| 8. Integrated owner dashboard | `dc9291e` | Merged | Zero-CDN tri-column dashboard wired to FastAPI, editable PostgreSQL ICP, bulk import, lead-set batch runs, and `README.md` with architecture and sanitized failed runs. |
+| 9. MCP email delivery | Not committed | In progress | `mcp>=2.4.1` `MCPServer` + `stdio` client (`dry_run` default, Gmail SSL SMTP via `SEND_MODE=smtp`, external server override), `POST /outbox/{draft_id}/send`, and **Send via MCP** button in Outbox. |
 
 The Git history also contains the initial commit, a license commit, and merge commits. The hashes above identify the three completed feature commits.
 
@@ -201,7 +202,7 @@ Added `fastapi` and `uvicorn`.
 - Added [Dockerfile](Dockerfile), [.dockerignore](.dockerignore), `api` service in [compose.yaml](compose.yaml), and [docs/deployment.md](docs/deployment.md) (AWS deployment path + health/error alerts).
 - Verified both `sales-research-agent-db-1` and `sales-research-agent-api-1` healthy via `docker compose up -d --build --wait` and `GET http://127.0.0.1:8000/health` returned `{"status": "ok", "database": "ok"}`.
 
-## Phase 8: integrated owner dashboard (`phase-8--web-ui`)
+## Phase 8: integrated owner dashboard (`dc9291e`, merged in PR #8)
 
 - [app/storage/lead_store.py](app/storage/lead_store.py): Added `list_leads_from_db()`, `add_lead_to_db()`, and `add_leads_bulk()` (`ON CONFLICT (id) DO NOTHING`).
 - [app/storage/draft_store.py](app/storage/draft_store.py): Added `update_draft()` (blocks edits once an approval decision exists) and `list_draft_runs()`.
@@ -213,7 +214,17 @@ Added `fastapi` and `uvicorn`.
 - [tests/test_api.py](tests/test_api.py) and [tests/test_fit.py](tests/test_fit.py): Added offline tests for all new endpoints and custom ICP overrides (**48/48 unit tests** and **13/13 eval cases** passing).
 - [README.md](README.md): Added architecture Mermaid diagram, quickstart, CLI commands, verification results, sanitized failed runs table, and current limitations.
 
-**Resume here:** Apply `006_create_icp_settings.sql` to PostgreSQL, rebuild the Docker Compose `api` container, verify the updated dashboard at `http://127.0.0.1:8000`, then commit and merge `phase-8--web-ui` into `main` to complete the eight-phase roadmap.
+## Phase 9: safe MCP email delivery (`phase-9--mcp-email`)
+
+Added `mcp>=2.4.1` (uses `mcp.server.MCPServer` in `mcp 2.x`).
+- [app/storage/outbox_store.py](app/storage/outbox_store.py): Added `mark_outbox_status()` (`queued`, `sent`, `failed`).
+- [app/delivery/email_mcp_server.py](app/delivery/email_mcp_server.py): `MCPServer` over `stdio` exposing `send_email(draft_id, to, subject, body)` with `SEND_MODE=dry_run` default and Gmail SSL SMTP when `SEND_MODE=smtp`.
+- [app/delivery/mcp_mailer.py](app/delivery/mcp_mailer.py): MCP `stdio` client (configurable via `MCP_EMAIL_COMMAND` / `MCP_EMAIL_ARGS`) and `deliver_queued_message()` enforcing duplicate-send protection (`already_sent`), keeping `dry_run` rows `queued`, and marking `sent` / `failed`.
+- [app/api/main.py](app/api/main.py) and [app/web/index.html](app/web/index.html): Added `POST /outbox/{draft_id}/send` and the **Send via MCP** button in the Outbox view. The LLM still never has access to `send_email`.
+- [tests/test_mcp_delivery.py](tests/test_mcp_delivery.py) and [tests/test_api.py](tests/test_api.py): Added real `stdio` MCP round-trip test plus status transition, duplicate-send skip, failure handling, and endpoint tests (**56/56 unit tests** and **13/13 eval cases** passing).
+- Verified live Gmail delivery via MCP after replacing a 12-char account password with a 16-char Gmail App Password in `.env`.
+
+**Resume here:** Commit and merge `phase-9--mcp-email` into `main`.
 
 ## Run the current project
 

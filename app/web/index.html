@@ -546,6 +546,8 @@
       const map = {
         awaiting_approval: ["pill-warn", "dot-warn", "Needs review"],
         queued: ["pill-ok", "dot-ok", "Queued"],
+        sent: ["pill-ok", "dot-ok", "Sent"],
+        failed: ["pill-err", "dot-err", "Failed"],
         approved: ["pill-ok", "dot-ok", "Approved"],
         fit: ["pill-ok", "dot-ok", "Fit"],
         rejected: ["pill-err", "dot-err", "Rejected"],
@@ -1030,7 +1032,7 @@
       ws.innerHTML = `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Subject</th><th>Recipient</th><th>Status</th><th>Draft ID</th><th>Queued</th></tr></thead>
+            <thead><tr><th>Subject</th><th>Recipient</th><th>Status</th><th>Draft ID</th><th>Queued</th><th style="text-align:right;">Delivery</th></tr></thead>
             <tbody>
               ${state.outbox.map((m) => `
                 <tr>
@@ -1039,12 +1041,36 @@
                   <td>${statusPill(m.status)}</td>
                   <td class="mono muted">${esc(m.draft_id.slice(0, 13))}</td>
                   <td class="mono muted">${esc((m.queued_at || "").slice(0, 19).replace("T", " "))}</td>
+                  <td style="text-align:right;">
+                    ${m.status === "sent"
+                      ? `<span class="muted">Sent</span>`
+                      : `<button class="btn btn-primary btn-send-mcp" data-draft="${esc(m.draft_id)}">Send via MCP</button>`}
+                  </td>
                 </tr>
               `).join("")}
             </tbody>
           </table>
         </div>
       `;
+      ws.querySelectorAll(".btn-send-mcp").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          btn.textContent = "Sending…";
+          try {
+            const res = await apiFetch(`/outbox/${btn.dataset.draft}/send`, { method: "POST" });
+            if (res.mode === "dry_run") {
+              toast(res.message || "MCP dry-run OK (kept queued).", "info");
+            } else {
+              toast(`MCP delivery status: ${res.status} (${res.mode}).`, "ok");
+            }
+            await refreshAll();
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = "Send via MCP";
+            toast(err.message, "err");
+          }
+        });
+      });
     }
 
     function renderActivity() {
