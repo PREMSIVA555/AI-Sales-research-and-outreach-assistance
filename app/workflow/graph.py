@@ -2,20 +2,20 @@ from collections.abc import Callable
 from datetime import datetime
 
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import interrupt
+from langgraph.types import RetryPolicy, interrupt
 
-from app.sales.fit import assess_fit as default_assess_fit
+from app.research.research import answer_question as default_research
+from app.sales.fit import DEFAULT_ICP, assess_fit as default_assess_fit
 from app.sales.outreach import draft_outreach as default_draft_outreach
 from app.storage.approval_store import record_decision as default_record_decision
 from app.storage.draft_store import save_draft as default_save_draft
+from app.storage.icp_store import get_icp as default_get_icp
 from app.storage.lead_store import get_lead_from_db as default_get_lead
 from app.storage.outbox_store import (
     get_outbox_message as default_get_outbox_message,
     queue_message as default_queue_message,
 )
 from app.workflow.state import WorkflowState
-from langgraph.types import RetryPolicy, interrupt
-from app.research.research import answer_question as default_research
 
 
 def _json_safe(row: dict) -> dict:
@@ -30,13 +30,13 @@ def build_graph(
     checkpointer,
     get_lead: Callable[[str], dict | None] = default_get_lead,
     research: Callable[[str, str], str] = default_research,
-    assess_fit: Callable[[dict], dict] = default_assess_fit,
-    draft_outreach: Callable[[dict], dict] = default_draft_outreach,
+    get_icp: Callable[[], dict] = lambda: dict(DEFAULT_ICP),
+    assess_fit: Callable[..., dict] = default_assess_fit,
+    draft_outreach: Callable[..., dict] = default_draft_outreach,
     save_draft: Callable[[dict], dict] = default_save_draft,
     record_decision: Callable[[str, str], dict] = default_record_decision,
     get_outbox_message: Callable[[str], dict | None] = default_get_outbox_message,
     queue_message: Callable[[str], dict] = default_queue_message,
-    
 ):
     def lookup_node(state: WorkflowState) -> dict:
         lead = get_lead(state["lead_id"])
@@ -54,11 +54,11 @@ def build_graph(
         return {"research_summary": summary, "status": "researched"}
 
     def qualify_node(state: WorkflowState) -> dict:
-        fit = assess_fit(state["lead"])
+        fit = assess_fit(state["lead"], get_icp())
         return {"fit": fit, "status": fit["status"]}
 
     def draft_node(state: WorkflowState) -> dict:
-        saved = _json_safe(save_draft(draft_outreach(state["lead"])))
+        saved = _json_safe(save_draft(draft_outreach(state["lead"], get_icp())))
         return {"draft": saved, "status": "awaiting_approval"}
 
     def approval_node(state: WorkflowState) -> dict:

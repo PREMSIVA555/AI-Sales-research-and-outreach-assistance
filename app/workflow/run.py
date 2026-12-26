@@ -6,6 +6,7 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
 from psycopg.conninfo import make_conninfo
 
+from app.storage.icp_store import get_icp
 from app.workflow.graph import build_graph
 
 
@@ -58,7 +59,7 @@ def main() -> None:
 
     with PostgresSaver.from_conn_string(conninfo) as checkpointer:
         checkpointer.setup()
-        graph = build_graph(checkpointer=checkpointer)
+        graph = build_graph(checkpointer=checkpointer, get_icp=get_icp)
 
         if action == "start" and len(sys.argv) == 3:
             thread_id = uuid4().hex[:12]

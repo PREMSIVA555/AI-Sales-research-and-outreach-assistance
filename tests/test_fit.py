@@ -23,5 +23,11 @@ class FitTests(unittest.TestCase):
         lead = {"industry": "", "employee_count": 35}
         self.assertEqual(assess_fit(lead)["status"], "unknown")
 
+    def test_custom_icp_overrides_default(self):
+        lead = {"industry": "Retail", "employee_count": 500}
+        icp = {"industry": "retail", "min_employees": 100, "max_employees": 1000}
+        self.assertEqual(assess_fit(lead, icp)["status"], "fit")
+        self.assertEqual(assess_fit({"industry": "B2B software", "employee_count": 35}, icp)["status"], "not_fit")
+
 if __name__ == "__main__":
     unittest.main()

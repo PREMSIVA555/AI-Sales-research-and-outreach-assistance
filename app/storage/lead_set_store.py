@@ -72,3 +72,30 @@ def get_lead_set(lead_set_id: str) -> dict | None:
             lead_set["lead_ids"] = [row["lead_id"] for row in cursor.fetchall()]
 
     return lead_set
+
+
+def list_lead_sets() -> list[dict]:
+    with connect_db() as connection:
+        with connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT id::text AS id, name, created_at
+                FROM lead_sets
+                ORDER BY created_at DESC
+                """
+            )
+            sets = cursor.fetchall()
+
+            for lead_set in sets:
+                cursor.execute(
+                    """
+                    SELECT lead_id
+                    FROM lead_set_members
+                    WHERE lead_set_id = %s::uuid
+                    ORDER BY lead_id
+                    """,
+                    (lead_set["id"],),
+                )
+                lead_set["lead_ids"] = [row["lead_id"] for row in cursor.fetchall()]
+
+    return sets
