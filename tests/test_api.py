@@ -39,6 +39,11 @@ class ApiTests(unittest.TestCase):
         app = create_app(
             check_db=lambda: db_ok,
             list_outbox=lambda: [{"draft_id": "d-1", "status": "queued"}],
+            deliver_message=lambda draft_id: (
+                (_ for _ in ()).throw(ValueError("Outbox message not found."))
+                if draft_id == "missing"
+                else {"draft_id": draft_id, "status": "queued", "mode": "dry_run"}
+            ),
             list_leads=lambda: self.leads,
             add_lead=add_lead,
             bulk_add_leads=bulk_add_leads,
@@ -221,6 +226,17 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(res.status_code, 200)
             self.assertEqual(res.json(), {"inserted": 1, "skipped": 1, "total": 2})
             self.assertEqual(len(client.get("/leads", headers=headers).json()["leads"]), 2)
+
+    def test_outbox_send_endpoint(self):
+        headers = {"Authorization": "Bearer secret-123"}
+        with patch.dict(os.environ, {"OWNER_API_KEY": "secret-123"}):
+            client = self.make_client()
+            ok = client.post("/outbox/d-1/send", headers=headers)
+            self.assertEqual(ok.status_code, 200)
+            self.assertEqual(ok.json()["mode"], "dry_run")
+
+            missing = client.post("/outbox/missing/send", headers=headers)
+            self.assertEqual(missing.status_code, 404)
 
 
 if __name__ == "__main__":

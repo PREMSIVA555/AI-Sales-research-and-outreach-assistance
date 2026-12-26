@@ -10,6 +10,7 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
+from app.delivery.mcp_mailer import deliver_queued_message as default_deliver_message
 from app.storage.db import connect_db
 from app.storage.outbox_store import list_outbox_messages
 from app.workflow.graph import build_graph
@@ -130,6 +131,7 @@ def create_app(
     *,
     check_db: Callable[[], bool] = default_check_db,
     list_outbox: Callable[[], list[dict]] = list_outbox_messages,
+    deliver_message: Callable[[str], dict] = default_deliver_message,
     list_leads: Callable[[], list[dict]] = list_leads_from_db,
     add_lead: Callable[[dict], dict] = add_lead_to_db,
     bulk_add_leads: Callable[[list[dict]], dict] = default_add_leads_bulk,
@@ -214,6 +216,25 @@ def create_app(
     )
     def outbox() -> dict:
         return {"messages": list_outbox()}
+
+    @api.post(
+        "/outbox/{draft_id}/send",
+        dependencies=[Depends(require_owner), Depends(check_rate_limit)],
+    )
+    def outbox_send(draft_id: str) -> dict:
+        try:
+            result = deliver_message(draft_id)
+        except ValueError as error:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=str(error),
+            ) from None
+        if result.get("status") == "failed":
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=result.get("error", "MCP email delivery failed."),
+            )
+        return result
 
 
 

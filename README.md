@@ -40,6 +40,7 @@ flowchart LR
 ```text
 app/
 ├── api/main.py            # FastAPI service, auth, rate limiting, static UI
+├── delivery/              # MCP email server (dry_run / smtp) & stdio client
 ├── evals/runner.py        # 13-case offline safety/grounding evaluation runner
 ├── llm.py                 # Groq/OpenAI SDK wrapper with retries & JSONL logs
 ├── observability.py       # Optional Langfuse 5.3.0 tracing (safe no-op if unset)
@@ -63,7 +64,16 @@ tests/                     # Offline unittest suite
    OWNER_API_KEY=<generate-random-token>
    GROQ_API_KEY=<groq-api-key>
    TAVILY_API_KEY=<tavily-api-key>
-   # Optional:
+   # Optional MCP email delivery (dry_run by default; set smtp for Gmail App Password)
+   SEND_MODE=dry_run
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_USER=<your-gmail-address>
+   SMTP_PASSWORD=<gmail-app-password>
+   # Optional external MCP server override:
+   # MCP_EMAIL_COMMAND=npx
+   # MCP_EMAIL_ARGS=-y @your/gmail-mcp-server
+   # Optional Langfuse Cloud tracing:
    GROQ_MODEL=openai/gpt-oss-20b
    LANGFUSE_PUBLIC_KEY=<pk-lf-...>
    LANGFUSE_SECRET_KEY=<sk-lf-...>
@@ -107,6 +117,7 @@ uv run --env-file .env python -m app.sales.sales lead-1
 uv run --env-file .env python -m app.sales.agent lead-1
 uv run --env-file .env python -m app.workflow.run start lead-1
 uv run --env-file .env python -m app.workflow.run resume <thread-id> APPROVE
+uv run --env-file .env python -m app.delivery.mcp_mailer <draft-id>
 ```
 
 ## Verification & Eval Results
@@ -136,7 +147,7 @@ Real failures caught and fixed during development (no keys or private data inclu
 
 ## Current Limitations
 
-- **Outbox only (no real email sending):** Approved messages stay in PostgreSQL (`status = 'queued'`) until Gmail OAuth or another provider is connected.
+- **Outbox + optional MCP email delivery:** Approved messages stay `status = 'queued'` until you click **Send via MCP** (or run `app.delivery.mcp_mailer`). `SEND_MODE` defaults to `dry_run` (safe no-send check); set `SEND_MODE=smtp` with a Gmail App Password (or override `MCP_EMAIL_COMMAND` / `MCP_EMAIL_ARGS` for an external MCP server) to send real emails. The LLM still never has access to `send_email`.
 - **Browser pending-thread cache:** Runs paused from the web UI store their `thread_id` and `research_summary` in browser `localStorage`; runs started from the CLI still pause safely in PostgreSQL and resume via CLI.
 - **Single-process rate limit:** In-memory sliding window per client; use Redis or API Gateway for multi-replica deployments.
 - **Citation check scope:** Validates cited source IDs exist in the provided excerpts, not full claim-level entailment.
