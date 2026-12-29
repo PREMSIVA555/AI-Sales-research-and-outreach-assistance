@@ -25,6 +25,9 @@ _PASSTHROUGH_ENV = (
     "SMTP_USER",
     "SMTP_PASSWORD",
     "SMTP_FROM",
+    "POSTGRES_HOST",
+    "POSTGRES_PORT",
+    "POSTGRES_PASSWORD",
 )
 
 
@@ -55,7 +58,10 @@ def _server_params(
 def _extract_tool_payload(result) -> dict:
     if getattr(result, "isError", False):
         texts = [getattr(item, "text", "") for item in getattr(result, "content", [])]
-        return {"ok": False, "error": " ".join(t for t in texts if t) or "MCP tool returned an error."}
+        return {
+            "ok": False,
+            "error": " ".join(t for t in texts if t) or "MCP tool returned an error.",
+        }
 
     structured = getattr(result, "structuredContent", None)
     if isinstance(structured, dict):
@@ -78,9 +84,6 @@ def _extract_tool_payload(result) -> dict:
 
 async def _call_send_email_async(
     draft_id: str,
-    to: str,
-    subject: str,
-    body: str,
     *,
     command: str | None = None,
     args: list[str] | None = None,
@@ -90,23 +93,12 @@ async def _call_send_email_async(
     async with stdio_client(params) as (read_stream, write_stream):
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
-            result = await session.call_tool(
-                "send_email",
-                {
-                    "draft_id": draft_id,
-                    "to": to,
-                    "subject": subject,
-                    "body": body,
-                },
-            )
+            result = await session.call_tool("send_email", {"draft_id": draft_id})
             return _extract_tool_payload(result)
 
 
 def send_via_mcp(
     draft_id: str,
-    to: str,
-    subject: str,
-    body: str,
     *,
     command: str | None = None,
     args: list[str] | None = None,
@@ -115,9 +107,6 @@ def send_via_mcp(
     return asyncio.run(
         _call_send_email_async(
             draft_id,
-            to,
-            subject,
-            body,
             command=command,
             args=args,
             extra_env=extra_env,
@@ -125,11 +114,25 @@ def send_via_mcp(
     )
 
 
+def _safe_mark_status(
+    mark_fn: Callable[..., dict | None],
+    draft_id: str,
+    status: str,
+    *,
+    last_error: str | None = None,
+    delivery_mode: str | None = None,
+) -> None:
+    try:
+        mark_fn(draft_id, status, last_error=last_error, delivery_mode=delivery_mode)
+    except TypeError:
+        mark_fn(draft_id, status)
+
+
 def deliver_queued_message(
     draft_id: str,
     *,
     get_outbox_message: Callable[[str], dict | None] = default_get_outbox_message,
-    mark_outbox_status: Callable[[str, str], dict | None] = default_mark_outbox_status,
+    mark_outbox_status: Callable[..., dict | None] = default_mark_outbox_status,
     mailer: Callable[..., dict] = send_via_mcp,
 ) -> dict:
     message = get_outbox_message(draft_id)
@@ -139,43 +142,65 @@ def deliver_queued_message(
     if message["status"] == "sent":
         return {"draft_id": draft_id, "status": "already_sent", "mode": "none"}
 
+    if message["status"] == "dry_run":
+        return {"draft_id": draft_id, "status": "dry_run", "mode": "dry_run"}
+
     if message["status"] not in {"queued", "failed"}:
         raise ValueError(f"Cannot deliver message with status: {message['status']}")
 
     try:
-        result = mailer(
-            draft_id=message["draft_id"],
-            to=message["to"],
-            subject=message["subject"],
-            body=message["body"],
-        )
+        result = mailer(draft_id=message["draft_id"])
     except Exception as error:
-        mark_outbox_status(draft_id, "failed")
+        err_text = f"{type(error).__name__}: {error}"
+        _safe_mark_status(mark_outbox_status, draft_id, "failed", last_error=err_text)
         return {
             "draft_id": draft_id,
             "status": "failed",
-            "error": f"{type(error).__name__}: {error}",
+            "error": err_text,
         }
 
     if not result.get("ok"):
-        mark_outbox_status(draft_id, "failed")
+        err_text = result.get("error", "MCP delivery failed.")
+        _safe_mark_status(
+            mark_outbox_status,
+            draft_id,
+            "failed",
+            last_error=err_text,
+            delivery_mode=result.get("mode"),
+        )
         return {
             "draft_id": draft_id,
             "status": "failed",
             "mode": result.get("mode"),
-            "error": result.get("error", "MCP delivery failed."),
+            "error": err_text,
         }
 
     mode = result.get("mode", "dry_run")
     if mode == "dry_run":
+        _safe_mark_status(
+            mark_outbox_status,
+            draft_id,
+            "dry_run",
+            last_error=None,
+            delivery_mode="dry_run",
+        )
         return {
             "draft_id": draft_id,
-            "status": "queued",
+            "status": "dry_run",
             "mode": "dry_run",
-            "message": "Dry-run succeeded via MCP (kept queued). Set SEND_MODE=smtp to send live.",
+            "message": "Dry-run verified via MCP (no live email sent). Set SEND_MODE=smtp for live sending.",
         }
 
-    mark_outbox_status(draft_id, "sent")
+    if result.get("status") == "already_sent":
+        return {"draft_id": draft_id, "status": "already_sent", "mode": "none"}
+
+    _safe_mark_status(
+        mark_outbox_status,
+        draft_id,
+        "sent",
+        last_error=None,
+        delivery_mode=mode,
+    )
     return {
         "draft_id": draft_id,
         "status": "sent",
