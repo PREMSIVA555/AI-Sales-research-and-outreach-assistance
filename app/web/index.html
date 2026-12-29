@@ -1,240 +1,453 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Outreach Studio — AI Sales Research &amp; Outreach Assistant</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --sidebar: #131620;
-      --card: #181c28;
-      --card-hover: #1f2433;
-      --border: #2a3042;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --bg: #f6f8fb;
+      --bg-elevated: #ffffff;
+      --sidebar: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f4f6fa;
+      --surface-soft: #f3f5f8;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-soft: #374151;
+      --muted: #6b7280;
+      --label: #9ca3af;
+      --primary: #2859c5;
+      --primary-hover: #1f48a3;
+      --primary-soft: #eef4ff;
       --primary-text: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --link: #60a5fa;
+      --ink-btn: #111827;
+      --success: #15803d;
+      --success-soft: #ecfdf3;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --error: #b91c1c;
+      --error-soft: #fef2f2;
+      --link: #2859c5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
+      --radius-sm: 6px;
+      --radius: 8px;
+      --radius-lg: 12px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    html[data-theme="light"] {
-      --bg: #f8fafc;
-      --sidebar: #f1f5f9;
-      --card: #ffffff;
-      --card-hover: #f1f5f9;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+    html[data-theme="dark"] {
+      --bg: #111214;
+      --bg-elevated: #17181c;
+      --sidebar: #141518;
+      --card: #1a1c20;
+      --card-hover: #22242a;
+      --surface-soft: #202228;
+      --border: #2a2d35;
+      --border-strong: #393d47;
+      --text: #f3f4f6;
+      --text-soft: #d1d5db;
+      --muted: #9ca3af;
+      --label: #717682;
+      --primary: #4b7cf0;
+      --primary-hover: #3b6be0;
+      --primary-soft: rgba(75, 124, 240, 0.14);
       --primary-text: #ffffff;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
-      --link: #2563eb;
+      --ink-btn: #f3f4f6;
+      --success: #4ade80;
+      --success-soft: rgba(34, 197, 94, 0.12);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --error: #f87171;
+      --error-soft: rgba(239, 68, 68, 0.13);
+      --link: #7aa2ff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.56);
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.45; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text); font-family: var(--sans);
+      font-size: 13px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
     button, input, select, textarea { font: inherit; color: inherit; }
-    a { color: var(--link); }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
-    .shell { display: flex; min-height: 100vh; }
+    /* Custom slim scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22); border-radius: 999px;
+      border: 2px solid transparent; background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.38); border: 2px solid transparent; background-clip: content-box;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .shell { display: flex; height: 100vh; width: 100%; overflow: hidden; }
     .sidebar {
-      width: 236px; flex-shrink: 0; background: var(--sidebar);
+      width: 234px; flex-shrink: 0; background: var(--sidebar);
       border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      height: 100%;
     }
     .brand {
-      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); gap: 8px;
+      height: 56px; padding: 0 14px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border); gap: 8px;
+      flex-shrink: 0;
     }
-    .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 24px; height: 24px; border-radius: 6px; background: var(--primary);
-      color: var(--primary-text); display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 12px; flex-shrink: 0;
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--text); color: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; flex-shrink: 0;
     }
-    .brand-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nav { padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .brand-name { font-weight: 650; font-size: 13.5px; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-tag { font-size: 10.5px; color: var(--muted); display: block; line-height: 1.15; font-weight: 450; }
+    .nav-section {
+      padding: 14px 10px 5px; font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--label);
+    }
+    .cmd-trigger {
+      margin: 12px 10px 2px; padding: 7px 10px; border-radius: var(--radius);
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      font-size: 12px; transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .cmd-trigger:hover { color: var(--text); border-color: var(--border-strong); background: var(--card-hover); }
+    .kbd {
+      font-family: var(--mono); font-size: 10.5px; padding: 1px 5px;
+      border-radius: 4px; background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted);
+    }
+    .nav { padding: 0 10px 6px; display: flex; flex-direction: column; gap: 2px; }
     .nav-btn {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       gap: 8px; padding: 8px 10px; border-radius: 7px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); cursor: pointer; text-align: left; font-weight: 500;
+      background: transparent; color: var(--text-soft); cursor: pointer; text-align: left;
+      font-weight: 500; transition: background 120ms ease, color 120ms ease;
     }
+    .nav-label { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-ico { width: 15px; height: 15px; color: var(--muted); flex-shrink: 0; }
     .nav-btn:hover { background: var(--card-hover); color: var(--text); }
-    .nav-btn.active { background: var(--card); color: var(--text); border-color: var(--border); }
+    .nav-btn.active {
+      background: var(--primary-soft); color: var(--primary);
+      border-color: transparent; font-weight: 600;
+    }
+    .nav-btn.active .nav-ico { color: var(--primary); }
+    .nav-badge-group { display: inline-flex; align-items: center; gap: 4px; }
     .nav-count {
-      font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 999px;
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted);
+      min-width: 20px; text-align: center;
     }
-    .cmd-trigger {
-      margin: 10px 10px 2px; padding: 7px 10px; border-radius: 7px;
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
-      display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 12px;
-    }
-    .cmd-trigger:hover { color: var(--text); border-color: var(--muted); }
+    .nav-btn.active .nav-count { background: #ffffff; border-color: rgba(40, 89, 197, 0.22); color: var(--primary); }
+    html[data-theme="dark"] .nav-btn.active .nav-count { background: var(--card); color: var(--link); }
+    .nav-count-err { background: var(--error-soft); border-color: rgba(185, 28, 28, 0.28); color: var(--error); }
+
     .sidebar-footer {
       margin-top: auto; padding: 12px; border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
     }
     .icp-chip {
-      padding: 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
-      font-size: 12px;
+      width: 100%; text-align: left; cursor: pointer; padding: 10px 11px;
+      border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; box-shadow: var(--shadow-sm);
+      transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
     }
-    .icp-chip-title { font-weight: 600; color: var(--text); margin-bottom: 3px; }
-    .icp-chip-sub { color: var(--muted); }
-    .health-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .icp-chip:hover { border-color: var(--primary); background: var(--card-hover); }
+    .icp-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; }
+    .icp-chip-sub {
+      color: var(--muted); margin-top: 4px; font-size: 11px; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .health-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding: 0 2px; }
     .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
     .dot-ok { background: var(--success); }
     .dot-warn { background: var(--warning); }
     .dot-err { background: var(--error); }
     .dot-muted { background: var(--muted); }
 
-    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden; }
     .topbar {
-      height: 52px; padding: 0 18px; border-bottom: 1px solid var(--border);
-      background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      height: 56px; padding: 0 20px; border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated); display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-shrink: 0;
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .topbar-title { font-weight: 600; font-size: 14px; }
+    .topbar-left { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .topbar-title { font-weight: 650; font-size: 15px; letter-spacing: -0.015em; white-space: nowrap; }
     .topbar-sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .btn {
-      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border-strong);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 12px;
+      font-weight: 500; white-space: nowrap; box-shadow: var(--shadow-sm);
+      transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
     }
-    .btn:hover { background: var(--card-hover); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger { background: var(--bg); border-color: var(--error); color: var(--text); }
-    .btn-danger:hover { background: var(--card-hover); }
-
-    .toast {
-      padding: 9px 18px; border-bottom: 1px solid var(--border); background: var(--card);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px;
+    .btn:hover:not(:disabled) { background: var(--card-hover); border-color: var(--muted); }
+    .btn:active:not(:disabled) { transform: translateY(0.5px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+    .btn-primary {
+      background: var(--primary); border-color: var(--primary); color: var(--primary-text);
+      box-shadow: var(--shadow-sm);
     }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover); border-color: var(--primary-hover);
+    }
+    .btn-danger {
+      background: var(--card); border-color: rgba(185, 28, 28, 0.35); color: var(--error);
+      box-shadow: none;
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--error-soft); border-color: var(--error); }
+    .btn-icon { padding: 5px 8px; box-shadow: none; border-color: var(--border); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
     .hidden { display: none !important; }
 
-    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .tri-col { flex: 1; display: grid; grid-template-columns: 270px minmax(0, 1fr) 310px; min-width: 0; }
-    .pane { min-width: 0; display: flex; flex-direction: column; }
-    .pane-queue { border-right: 1px solid var(--border); }
+    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+
+    /* Inbox Tri-column (viewport-locked, independent scroll) */
+    .tri-col { flex: 1; display: grid; grid-template-columns: 272px minmax(0, 1fr) 332px; min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
+    .pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .pane-queue { border-right: 1px solid var(--border); background: var(--sidebar); }
     .pane-draft { border-right: 1px solid var(--border); background: var(--bg); }
     .pane-ctx { background: var(--sidebar); }
+    .pane-scroll { flex: 1; overflow-y: auto; min-height: 0; }
     .pane-header {
       padding: 10px 14px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-shrink: 0; background: inherit;
     }
-    .filter-row { display: flex; gap: 4px; flex-wrap: wrap; }
+    .draft-topbar {
+      padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .draft-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-row { display: flex; gap: 4px; width: 100%; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
     .filter-btn {
-      padding: 4px 8px; border-radius: 6px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); cursor: pointer; font-size: 12px;
+      flex: 1; padding: 4px 8px; border-radius: 6px; border: 0;
+      background: transparent; color: var(--muted); cursor: pointer; font-size: 11.5px; font-weight: 500;
+      transition: background 140ms ease, color 140ms ease;
     }
-    .filter-btn.active { background: var(--card); color: var(--text); border-color: var(--border); font-weight: 500; }
+    .filter-btn:hover { color: var(--text); }
+    .filter-btn.active { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
 
     .queue-item {
       width: 100%; text-align: left; padding: 12px 14px; border: 0;
-      border-bottom: 1px solid var(--border); border-left: 3px solid transparent;
+      border-bottom: 1px solid var(--border); border-left: 2.5px solid transparent;
       background: transparent; cursor: pointer; display: block;
+      transition: background 110ms ease, border-color 110ms ease;
     }
     .queue-item:hover { background: var(--card-hover); }
-    .queue-item.selected { background: var(--card); border-left-color: var(--primary); }
-    .queue-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; color: var(--text); }
-    .queue-meta { margin-top: 4px; color: var(--muted); font-size: 12px; padding-left: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .queue-id { margin-top: 2px; font-family: var(--mono); color: var(--muted); font-size: 12px; padding-left: 16px; }
+    .queue-item.selected { background: var(--primary-soft); border-left-color: var(--primary); }
+    .queue-item.selected .queue-top { color: var(--primary); }
+    .queue-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; font-size: 13px; color: var(--text); }
+    .queue-meta { margin-top: 4px; color: var(--muted); font-size: 11.5px; padding-left: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-tag {
+      font-size: 10px; font-family: var(--mono); padding: 1px 6px; border-radius: 999px;
+      background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0;
+    }
 
     .pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
-      border-radius: 999px; font-size: 12px; font-weight: 500;
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
+      background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-soft);
+      white-space: nowrap;
     }
-    .pill-ok { border-color: var(--success); }
-    .pill-warn { border-color: var(--warning); }
-    .pill-err { border-color: var(--error); }
+    .pill .dot { width: 6px; height: 6px; box-shadow: none; }
+    .pill-ok { background: var(--success-soft); border-color: rgba(34, 197, 94, 0.35); color: var(--success); }
+    .pill-warn { background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.35); color: var(--warning); }
+    .pill-err { background: var(--error-soft); border-color: rgba(239, 68, 68, 0.38); color: var(--error); }
 
-    .draft-body-wrap { padding: 18px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
-    .ribbon { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
-    .chip {
-      padding: 3px 8px; border-radius: 6px; background: var(--card);
-      border: 1px solid var(--border); color: var(--muted);
+    .draft-body-wrap {
+      padding: 20px; display: flex; flex-direction: column; gap: 14px;
+      flex: 1; min-height: 0; max-width: 780px; width: 100%; margin: 0 auto;
     }
-    .chip strong { color: var(--text); }
-    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
-    .field label { color: var(--muted); font-weight: 500; }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .field label { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
     .input, .select, .textarea {
-      width: 100%; padding: 8px 10px; border-radius: 7px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      width: 100%; padding: 9px 12px; border-radius: var(--radius);
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
     }
-    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); }
-    .textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
-    .action-bar {
-      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--card);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
+    .textarea { min-height: 220px; resize: vertical; line-height: 1.6; }
+    .draft-textarea {
+      flex: 1; min-height: 280px; resize: none; font-size: 13.5px; line-height: 1.65;
+      padding: 14px 16px; border-radius: 10px; box-shadow: var(--shadow-sm);
+    }
+
+    .notice-bar {
+      padding: 10px 13px; border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .notice-warn { background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.4); color: var(--text); }
+
     .ctx-body { padding: 16px; display: flex; flex-direction: column; gap: 18px; font-size: 12px; }
-    .ctx-title { font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-    .kv { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; }
+    .ctx-title { font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-size: 10.5px; margin-bottom: 8px; }
+    .kv {
+      display: grid; grid-template-columns: 88px 1fr; gap: 6px 10px;
+      padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+    }
     .kv-k { color: var(--muted); }
     .evidence-card {
-      padding: 10px; border-radius: 8px; background: var(--card);
-      border: 1px solid var(--border); color: var(--text); line-height: 1.5; white-space: pre-wrap;
+      padding: 12px; border-radius: 10px; background: var(--card);
+      border: 1px solid var(--border); color: var(--text-soft); line-height: 1.55;
+      white-space: pre-wrap; word-break: break-word; box-shadow: var(--shadow-sm);
     }
-    .timeline { display: flex; flex-direction: column; gap: 8px; }
-    .step-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 12px; }
-    .step-left { display: flex; align-items: center; gap: 8px; color: var(--text); }
-    .step-right { color: var(--muted); text-align: right; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      padding: 2px 8px; border-radius: 999px; background: var(--surface-soft);
+      border: 1px solid var(--border); color: var(--text-soft); font-size: 11px;
+    }
+    .chip strong { color: var(--text); }
+    .trace-list { display: flex; flex-direction: column; gap: 8px; position: relative; padding-left: 12px; }
+    .trace-list::before {
+      content: ""; position: absolute; left: 3px; top: 8px; bottom: 8px;
+      width: 2px; background: var(--border); border-radius: 2px;
+    }
+    .trace-item {
+      position: relative; padding: 9px 11px; border-radius: 9px; background: var(--card);
+      border: 1px solid var(--border); font-size: 12px; box-shadow: var(--shadow-sm);
+    }
+    .trace-item::before {
+      content: ""; position: absolute; left: -13px; top: 13px;
+      width: 8px; height: 8px; border-radius: 999px;
+      background: var(--success); border: 2px solid var(--sidebar);
+    }
+    .trace-item-err { border-color: rgba(239, 68, 68, 0.45); background: var(--error-soft); }
+    .trace-item-err::before { background: var(--error); }
+    .trace-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; color: var(--text); }
+    .trace-time { color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+    .trace-msg { color: var(--text-soft); margin-top: 3px; word-break: break-word; }
 
-    .table-wrap { overflow-x: auto; flex: 1; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
-    thead th {
-      padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--sidebar);
-      color: var(--muted); font-weight: 600;
+    /* Leads & Outbox shared toolbar/tables */
+    .toolbar {
+      padding: 11px 20px; border-bottom: 1px solid var(--border); background: var(--sidebar);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; flex-shrink: 0;
     }
-    tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .selection-bar {
+      padding: 9px 20px; border-bottom: 1px solid rgba(79, 124, 255, 0.4);
+      background: var(--primary-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; flex-shrink: 0; animation: fadeSlideUp 150ms ease;
+    }
+    .status-strip {
+      padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; flex-shrink: 0;
+    }
+    .subtabs { display: inline-flex; gap: 3px; background: var(--bg); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+    .subtab {
+      padding: 4px 11px; border-radius: 6px; border: 0; background: transparent;
+      color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 500;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .subtab:hover { color: var(--text); }
+    .subtab.active { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .table-wrap { overflow: auto; flex: 1; min-height: 0; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    thead th {
+      position: sticky; top: 0; z-index: 1;
+      padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--sidebar);
+      color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    tbody td { padding: 12px 18px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr { transition: background 110ms ease; }
     tbody tr:hover { background: var(--card); }
+    input[type="checkbox"] { accent-color: var(--primary); width: 14px; height: 14px; cursor: pointer; }
     .mono { font-family: var(--mono); }
     .muted { color: var(--muted); }
-    .empty { padding: 48px 24px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .empty h3 { margin: 0; color: var(--text); font-size: 14px; }
+    .err-text { color: var(--error); font-size: 11.5px; margin-top: 3px; max-width: 360px; word-break: break-word; }
+    .empty { padding: 56px 24px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty h3 { margin: 0; color: var(--text); font-size: 14.5px; font-weight: 600; }
 
+    details.log-details { margin-top: 5px; }
+    details.log-details summary { cursor: pointer; color: var(--link); font-size: 11.5px; font-weight: 500; }
+    details.log-details pre {
+      margin: 6px 0 0; padding: 10px; border-radius: 8px; background: var(--bg);
+      border: 1px solid var(--border); font-family: var(--mono); font-size: 11px;
+      overflow-x: auto; max-width: 580px; white-space: pre-wrap; color: var(--text-soft);
+    }
+
+    /* Auto-dismissing bottom-right toasts */
+    .toast-stack {
+      position: fixed; right: 20px; bottom: 20px; z-index: 90;
+      display: flex; flex-direction: column; gap: 8px; max-width: 380px; pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto; padding: 11px 14px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border-strong);
+      display: flex; align-items: center; gap: 10px; font-size: 12.5px;
+      box-shadow: var(--shadow-md); animation: fadeSlideUp 180ms ease;
+    }
+    .toast-ok { border-color: rgba(34, 197, 94, 0.45); }
+    .toast-warn { border-color: rgba(245, 158, 11, 0.45); }
+    .toast-err { border-color: rgba(239, 68, 68, 0.5); }
+
+    /* Modals */
     .overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 50;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(4px); z-index: 60;
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
+    html[data-theme="dark"] .overlay { background: rgba(0, 0, 0, 0.62); }
     .modal {
-      width: 100%; max-width: 440px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      width: 100%; max-width: 480px; background: var(--card);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      overflow: hidden; box-shadow: var(--shadow-lg); animation: modalIn 150ms ease;
     }
     .modal-head {
       padding: 14px 18px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 650; font-size: 14px;
     }
-    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; max-height: 75vh; overflow-y: auto; }
     .modal-foot {
-      padding: 12px 18px; border-top: 1px solid var(--border);
+      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--sidebar);
       display: flex; align-items: center; justify-content: flex-end; gap: 8px;
     }
+    .cmd-item { width: 100%; justify-content: flex-start; box-shadow: none; }
+    .cmd-item.active { border-color: var(--primary); background: var(--primary-soft); color: var(--text); }
 
     @media (max-width: 1080px) {
-      .tri-col { grid-template-columns: 1fr; }
+      html, body { overflow: auto; }
+      .shell { height: auto; min-height: 100vh; }
+      .tri-col { grid-template-columns: 1fr; height: auto; overflow: visible; }
       .pane-queue, .pane-draft { border-right: 0; border-bottom: 1px solid var(--border); }
     }
     @media (max-width: 820px) {
       .shell { flex-direction: column; }
-      .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+      .sidebar { width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav-btn { width: auto; white-space: nowrap; }
-      .cmd-trigger, .sidebar-footer { display: none; }
-      .topbar-sub { display: none; }
+      .cmd-trigger, .sidebar-footer, .topbar-sub { display: none; }
     }
   </style>
 </head>
@@ -243,35 +456,74 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-left">
-          <div class="logo">S</div>
-          <div class="brand-name">Outreach Studio</div>
+          <div class="logo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="brand-name">Outreach Studio</div>
+            <span class="brand-tag">AI Sales Assistant</span>
+          </div>
         </div>
-        <button id="btn-theme" class="btn" style="padding:3px 7px;" title="Toggle theme">Theme</button>
+        <button id="btn-theme" class="btn btn-icon" title="Toggle theme" aria-label="Toggle theme">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
       </div>
 
       <button id="btn-cmd" class="cmd-trigger">
-        <span>Quick actions…</span>
-        <span class="mono">⌘K</span>
+        <span style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Quick actions…
+        </span>
+        <span class="kbd">⌘K</span>
       </button>
 
       <nav class="nav" aria-label="Primary">
-        <button class="nav-btn active" data-view="inbox"><span>Inbox</span><span id="count-inbox" class="nav-count">0</span></button>
-        <button class="nav-btn" data-view="leads"><span>Leads</span><span id="count-leads" class="nav-count">0</span></button>
-        <button class="nav-btn" data-view="outbox"><span>Outbox</span><span id="count-outbox" class="nav-count">0</span></button>
-        <button class="nav-btn" data-view="activity"><span>Run History</span><span id="count-runs" class="nav-count">0</span></button>
+        <div class="nav-section" style="padding-top:8px;">Outreach</div>
+        <button class="nav-btn active" data-view="inbox">
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>
+            <span>Inbox</span>
+          </span>
+          <span id="count-inbox" class="nav-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="leads">
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Leads</span>
+          </span>
+          <span id="count-leads" class="nav-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="outbox">
+          <span class="nav-label">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Outbox &amp; Activity</span>
+          </span>
+          <span class="nav-badge-group">
+            <span id="count-outbox" class="nav-count">0</span>
+            <span id="count-errors" class="nav-count nav-count-err hidden">0</span>
+          </span>
+        </button>
+
+        <div class="nav-section">Setup</div>
       </nav>
 
-      <div class="sidebar-footer">
-        <button id="btn-edit-icp" class="icp-chip" style="width:100%;text-align:left;cursor:pointer;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span class="icp-chip-title" style="margin:0;">Active ICP Rule</span>
-            <span style="color:var(--link);font-size:12px;">Edit</span>
+      <div class="sidebar-footer" style="margin-top:0;border-top:0;padding-top:0;">
+        <button id="btn-edit-icp" class="icp-chip" title="Edit Ideal Customer Profile">
+          <div class="icp-chip-top">
+            <span>ICP &amp; Persona</span>
+            <span style="color:var(--primary);font-weight:500;">Edit</span>
           </div>
-          <div id="icp-chip-summary" class="icp-chip-sub" style="margin-top:4px;">B2B software · 10–200 employees</div>
+          <div id="icp-chip-summary" class="icp-chip-sub">Loading ICP…</div>
         </button>
+      </div>
+
+      <div class="sidebar-footer">
         <div class="health-row">
-          <span style="display:flex;align-items:center;gap:6px;"><span id="health-dot" class="dot dot-muted"></span><span id="health-text">/health checking</span></span>
-          <button id="btn-signout" class="btn" style="padding:3px 7px;">Key</button>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span id="health-dot" class="dot dot-muted"></span>
+            <span id="health-text">Checking…</span>
+          </span>
+          <button id="btn-signout" class="btn btn-sm">Key</button>
         </div>
       </div>
     </aside>
@@ -279,31 +531,28 @@
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
-          <div id="topbar-title" class="topbar-title">Approval Inbox</div>
-          <div id="topbar-sub" class="topbar-sub">Review evidence, edit drafts, and approve or reject runs</div>
+          <div id="topbar-title" class="topbar-title">Inbox</div>
+          <div id="topbar-sub" class="topbar-sub">Review evidence and approve or reject drafts</div>
         </div>
         <div class="topbar-actions">
-          <button id="btn-refresh" class="btn">Refresh</button>
-          <button id="btn-new-run" class="btn btn-primary">+ New Run</button>
+          <button id="btn-refresh" class="btn btn-sm">Refresh</button>
+          <button id="btn-new-run" class="btn btn-primary btn-sm">+ New Run</button>
         </div>
       </header>
-
-      <div id="toast" class="toast hidden">
-        <span id="toast-msg"></span>
-        <button id="toast-close" class="btn" style="padding:2px 8px;">Dismiss</button>
-      </div>
 
       <main id="workspace" class="workspace"></main>
     </div>
   </div>
 
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
   <!-- Owner Token Modal -->
-  <div id="auth-modal" class="overlay hidden">
-    <div class="modal">
-      <div class="modal-head"><span>Owner Sign In</span></div>
+  <div id="auth-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><span id="auth-title">Owner Sign In</span></div>
       <form id="auth-form">
         <div class="modal-body">
-          <div class="muted">Enter your <span class="mono">OWNER_API_KEY</span> from <span class="mono">.env</span>. It is stored only in this browser tab's <span class="mono">sessionStorage</span>.</div>
+          <div class="muted">Enter your <span class="mono">OWNER_API_KEY</span> from <span class="mono">.env</span>. It is stored only in this tab's <span class="mono">sessionStorage</span>.</div>
           <div class="field">
             <label for="auth-token">Owner API Key</label>
             <input id="auth-token" class="input mono" type="password" required placeholder="Paste OWNER_API_KEY" />
@@ -318,22 +567,23 @@
   </div>
 
   <!-- New Run Modal -->
-  <div id="run-modal" class="overlay hidden">
+  <div id="run-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="run-title">
     <div class="modal">
       <div class="modal-head">
-        <span>Start Workflow Run</span>
-        <button id="btn-close-run" class="btn" style="padding:2px 8px;">Close</button>
+        <span id="run-title">Start Workflow Run</span>
+        <button id="btn-close-run" class="btn btn-sm" type="button">Close</button>
       </div>
       <form id="run-form">
         <div class="modal-body">
           <div class="field">
-            <label for="run-lead">Lead (from PostgreSQL)</label>
+            <label for="run-lead">Lead</label>
             <select id="run-lead" class="select"></select>
           </div>
+          <div id="run-dup-warn" class="notice-bar notice-warn hidden"></div>
           <div class="field">
             <label for="run-question">Research question (optional)</label>
-            <input id="run-question" class="input" type="text" placeholder="Leave blank to skip live research" />
-            <span class="muted">When filled, Tavily + Groq research runs before qualification (uses API credits).</span>
+            <input id="run-question" class="input" type="text" placeholder="e.g. Is this company hiring AI engineers or building AI products?" />
+            <span class="muted">When filled, Tavily + LLM research runs and evaluates fit against your ICP description.</span>
           </div>
         </div>
         <div class="modal-foot">
@@ -344,30 +594,56 @@
     </div>
   </div>
 
-  <!-- Edit ICP Modal -->
-  <div id="icp-modal" class="overlay hidden">
-    <div class="modal">
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal" style="max-width:420px;">
       <div class="modal-head">
-        <span>Edit Ideal Customer Profile (ICP)</span>
-        <button id="btn-close-icp" class="btn" style="padding:2px 8px;">Close</button>
+        <span id="confirm-title">Confirm Action</span>
+        <button id="btn-close-confirm" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="confirm-message" class="muted"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-cancel-confirm" class="btn" type="button">Cancel</button>
+        <button id="btn-ok-confirm" class="btn btn-primary" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit ICP Modal (Plain-English description first) -->
+  <div id="icp-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="icp-title">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <span id="icp-title">Ideal Customer Profile &amp; Persona</span>
+        <button id="btn-close-icp" class="btn btn-sm" type="button">Close</button>
       </div>
       <form id="icp-form">
         <div class="modal-body">
-          <div class="muted">Saved to PostgreSQL (<span class="mono">icp_settings</span>) and used by <span class="mono">assess_fit()</span> on every new workflow run.</div>
           <div class="field">
-            <label for="icp-industry">Target industry</label>
-            <input id="icp-industry" class="input" type="text" required placeholder="B2B software" />
+            <label for="icp-description">Describe your ideal company &amp; buyer in plain English</label>
+            <textarea id="icp-description" class="textarea" style="min-height:130px;" placeholder="e.g. B2B software companies with 200+ employees actively hiring AI engineers. Target buyers are CEOs, CTOs, or technical founders looking to scale AI engineering."></textarea>
+            <span class="muted">Used by the LLM during qualification and personalized outreach drafting whenever research is run.</span>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div class="field">
-              <label for="icp-min">Min employees</label>
-              <input id="icp-min" class="input mono" type="number" min="0" required />
+          <details>
+            <summary style="cursor:pointer;color:var(--link);font-size:12px;">Optional fallback rule filters (when research is skipped)</summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+              <div class="field">
+                <label for="icp-industry">Target industry</label>
+                <input id="icp-industry" class="input" type="text" required placeholder="B2B software" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="field">
+                  <label for="icp-min">Min employees</label>
+                  <input id="icp-min" class="input mono" type="number" min="0" required />
+                </div>
+                <div class="field">
+                  <label for="icp-max">Max employees</label>
+                  <input id="icp-max" class="input mono" type="number" min="0" required />
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label for="icp-max">Max employees</label>
-              <input id="icp-max" class="input mono" type="number" min="0" required />
-            </div>
-          </div>
+          </details>
         </div>
         <div class="modal-foot">
           <button type="button" id="btn-cancel-icp" class="btn">Cancel</button>
@@ -377,80 +653,108 @@
     </div>
   </div>
 
-  <!-- Bulk Import Leads Modal -->
-  <div id="bulk-modal" class="overlay hidden">
+  <!-- Add Lead Modal -->
+  <div id="add-lead-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="add-lead-title">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="add-lead-title">Add Lead</span>
+        <button id="btn-close-add-lead" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <form id="lead-form">
+        <div class="modal-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field"><label for="l-id">Lead ID</label><input id="l-id" class="input mono" required placeholder="lead-3" /></div>
+            <div class="field"><label for="l-company">Company</label><input id="l-company" class="input" required placeholder="Acme Cloud" /></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field"><label for="l-name">Contact name</label><input id="l-name" class="input" placeholder="Priya Demo" /></div>
+            <div class="field"><label for="l-email">Contact email</label><input id="l-email" class="input" type="email" placeholder="priya@acme.example" /></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field"><label for="l-ind">Industry</label><input id="l-ind" class="input" placeholder="B2B software" /></div>
+            <div class="field"><label for="l-emp">Employees</label><input id="l-emp" class="input mono" type="number" min="0" placeholder="50" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" id="btn-cancel-add-lead" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="bulk-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-title">
     <div class="modal" style="max-width:560px;">
       <div class="modal-head">
-        <span>Bulk Import Leads (CSV or JSON)</span>
-        <button id="btn-close-bulk" class="btn" style="padding:2px 8px;">Close</button>
+        <span id="bulk-title">Import Leads (CSV or JSON)</span>
+        <button id="btn-close-bulk" class="btn btn-sm" type="button">Close</button>
       </div>
       <form id="bulk-form">
         <div class="modal-body">
           <div class="muted">
-            Upload a <span class="mono">.csv</span> or <span class="mono">.json</span> file, or paste directly below. Duplicate IDs are skipped safely (<span class="mono">ON CONFLICT DO NOTHING</span>).
-            Expected columns/keys: <span class="mono">id, company, website, contact_name, contact_email, industry, employee_count</span>.
+            Columns: <span class="mono">id, company, website, contact_name, contact_email, industry, employee_count</span>. Duplicates are safely skipped.
           </div>
           <div class="field">
-            <label for="bulk-file">Choose CSV or JSON file</label>
+            <label for="bulk-file">Choose file</label>
             <input id="bulk-file" class="input" type="file" accept=".csv,.json,text/csv,application/json" />
           </div>
           <div class="field">
             <label for="bulk-text">Or paste CSV / JSON</label>
-            <textarea id="bulk-text" class="textarea mono" style="min-height:150px;font-size:12px;" placeholder="id,company,website,contact_name,contact_email,industry,employee_count&#10;lead-3,Acme Cloud,acme.example,Priya Demo,priya@acme.example,B2B software,45"></textarea>
+            <textarea id="bulk-text" class="textarea mono" style="min-height:140px;font-size:12px;" placeholder="id,company,website,contact_name,contact_email,industry,employee_count&#10;lead-3,Acme Cloud,acme.example,Priya Demo,priya@acme.example,B2B software,250"></textarea>
           </div>
-          <div id="bulk-preview" class="muted" style="font-size:12px;">No rows parsed yet.</div>
+          <div id="bulk-preview" class="muted">No rows parsed yet.</div>
         </div>
         <div class="modal-foot">
           <button type="button" id="btn-cancel-bulk" class="btn">Cancel</button>
-          <button type="submit" id="btn-submit-bulk" class="btn btn-primary" disabled>Import Leads</button>
+          <button type="submit" id="btn-submit-bulk" class="btn btn-primary" disabled>Import</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Command Palette -->
-  <div id="cmd-modal" class="overlay hidden" style="align-items:flex-start;padding-top:80px;">
-    <div class="modal" style="max-width:480px;">
+  <div id="cmd-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Quick actions" style="align-items:flex-start;padding-top:80px;">
+    <div class="modal" style="max-width:460px;">
       <div class="modal-head" style="gap:8px;">
-        <input id="cmd-input" class="input" type="text" placeholder="Jump to view or start a run…" />
-        <button id="btn-close-cmd" class="btn" style="padding:4px 8px;">Esc</button>
+        <input id="cmd-input" class="input" type="text" placeholder="Type a command…" />
+        <button id="btn-close-cmd" class="btn btn-sm" type="button">Esc</button>
       </div>
       <div id="cmd-list" class="modal-body" style="gap:4px;padding:10px;"></div>
     </div>
   </div>
 
   <script>
-    const PENDING_THREADS_KEY = "outreach_pending_threads_v1";
     const TOKEN_KEY = "outreach_owner_token";
+    const THEME_KEY = "outreach_theme_v2";
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
 
     const state = {
       view: "inbox",
       inboxFilter: "pending",
+      ctxTab: "context",
+      leadsTab: "all",
+      leadsSearch: "",
+      outboxTab: "queue",
+      activityFilter: "all",
       token: sessionStorage.getItem(TOKEN_KEY) || "",
       leads: [],
       leadSets: [],
       selectedLeadIds: new Set(),
-      icp: { industry: "B2B software", min_employees: 10, max_employees: 200 },
+      icp: { industry: "B2B software", min_employees: 10, max_employees: 200, description: "" },
       runs: [],
       outbox: [],
-      pendingMap: loadPendingMap(),
+      worker: { mode: "dry_run", paused: false, running: false, pause_reason: null },
+      activity: [],
+      traceCache: {},
       selectedId: null,
-      showAddLead: false,
       busy: false,
-      editCache: {}
+      editCache: {},
+      cmdIdx: 0,
+      confirmAction: null
     };
-
-    function loadPendingMap() {
-      try {
-        return JSON.parse(localStorage.getItem(PENDING_THREADS_KEY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function savePendingMap() {
-      localStorage.setItem(PENDING_THREADS_KEY, JSON.stringify(state.pendingMap));
-    }
 
     function esc(v) {
       return String(v ?? "")
@@ -458,17 +762,52 @@
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    function toast(msg, kind = "info") {
-      const box = document.getElementById("toast");
-      const label = document.getElementById("toast-msg");
-      const dotCls = kind === "ok" ? "dot-ok" : kind === "warn" ? "dot-warn" : kind === "err" ? "dot-err" : "dot-muted";
-      label.innerHTML = `<span class="dot ${dotCls}" style="margin-right:8px;vertical-align:middle;"></span>${esc(msg)}`;
-      box.classList.remove("hidden");
+    function fmtTime(iso) {
+      if (!iso) return "—";
+      return String(iso).slice(0, 19).replace("T", " ");
     }
 
-    document.getElementById("toast-close").addEventListener("click", () => {
-      document.getElementById("toast").classList.add("hidden");
-    });
+    function safeUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\//i.test(s) ? s : null;
+    }
+
+    function renderTextWithLinks(text) {
+      const src = String(text ?? "");
+      const urlRe = /https?:\/\/[^\s<>"')]+/g;
+      let out = "";
+      let last = 0;
+      let match;
+      while ((match = urlRe.exec(src)) !== null) {
+        out += esc(src.slice(last, match.index));
+        const rawUrl = match[0];
+        if (safeUrl(rawUrl)) {
+          const safe = esc(rawUrl);
+          out += `<a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>`;
+        } else {
+          out += esc(rawUrl);
+        }
+        last = match.index + rawUrl.length;
+      }
+      return out + esc(src.slice(last));
+    }
+
+    function levelPill(level) {
+      if (level === "error") return `<span class="pill pill-err"><span class="dot dot-err"></span>Error</span>`;
+      if (level === "warn") return `<span class="pill pill-warn"><span class="dot dot-warn"></span>Warn</span>`;
+      return `<span class="pill pill-ok"><span class="dot dot-ok"></span>Info</span>`;
+    }
+
+    function toast(msg, kind = "info") {
+      const stack = document.getElementById("toast-stack");
+      const el = document.createElement("div");
+      const cls = kind === "ok" ? "toast-ok" : kind === "warn" ? "toast-warn" : kind === "err" ? "toast-err" : "";
+      const dot = kind === "ok" ? "dot-ok" : kind === "warn" ? "dot-warn" : kind === "err" ? "dot-err" : "dot-muted";
+      el.className = `toast-item ${cls}`;
+      el.innerHTML = `<span class="dot ${dot}"></span><span>${esc(msg)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => { el.remove(); }, kind === "err" ? 6000 : 3800);
+    }
 
     async function apiFetch(path, options = {}) {
       const headers = { ...(options.headers || {}) };
@@ -478,9 +817,7 @@
       const res = await fetch(path, { ...options, headers });
       if (res.status === 401 || res.status === 503) {
         const data = await res.json().catch(() => ({}));
-        if (path !== "/health") {
-          openAuthModal(data.detail || "Authentication required.");
-        }
+        if (path !== "/health") openAuthModal(data.detail || "Authentication required.");
         throw new Error(data.detail || `HTTP ${res.status}`);
       }
       if (!res.ok) {
@@ -498,6 +835,27 @@
       document.getElementById("auth-modal").classList.remove("hidden");
     }
 
+    function openConfirm(title, message, okLabel, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      document.getElementById("btn-ok-confirm").textContent = okLabel || "Continue";
+      state.confirmAction = onConfirm;
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function closeConfirm() {
+      state.confirmAction = null;
+      document.getElementById("confirm-modal").classList.add("hidden");
+    }
+
+    document.getElementById("btn-close-confirm").addEventListener("click", closeConfirm);
+    document.getElementById("btn-cancel-confirm").addEventListener("click", closeConfirm);
+    document.getElementById("btn-ok-confirm").addEventListener("click", async () => {
+      const fn = state.confirmAction;
+      closeConfirm();
+      if (fn) await fn();
+    });
+
     document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       state.token = document.getElementById("auth-token").value.trim();
@@ -513,28 +871,10 @@
     });
 
     document.getElementById("btn-theme").addEventListener("click", () => {
-      const html = document.documentElement;
-      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(THEME_KEY, next);
     });
-
-    function computeFit(lead) {
-      if (!lead) return { status: "unknown", reason: "Lead missing." };
-      const ind = lead.industry;
-      const emp = lead.employee_count;
-      const target = state.icp.industry;
-      const minE = state.icp.min_employees;
-      const maxE = state.icp.max_employees;
-      if (ind === null || ind === undefined || emp === null || emp === undefined) {
-        return { status: "unknown", reason: "Industry or employee count is missing." };
-      }
-      if (typeof ind !== "string" || !ind.trim() || !Number.isInteger(emp)) {
-        return { status: "unknown", reason: "Industry or employee count is invalid." };
-      }
-      if (ind.toLowerCase() === target.toLowerCase() && emp >= minE && emp <= maxE) {
-        return { status: "fit", reason: `${target} company with ${minE}–${maxE} employees.` };
-      }
-      return { status: "not_fit", reason: `Outside target ICP (${target}, ${minE}–${maxE} employees).` };
-    }
 
     function statusOfRun(run) {
       if (run.outbox_status) return run.outbox_status;
@@ -542,17 +882,28 @@
       return "awaiting_approval";
     }
 
+    function latestRunByLead() {
+      const map = {};
+      for (const r of state.runs) {
+        if (!map[r.lead_id]) map[r.lead_id] = r;
+      }
+      return map;
+    }
+
     function statusPill(status) {
       const map = {
-        awaiting_approval: ["pill-warn", "dot-warn", "Needs review"],
-        queued: ["pill-ok", "dot-ok", "Queued"],
+        awaiting_approval: ["pill-warn", "dot-warn", "Pending"],
+        queued: ["pill-warn", "dot-warn", "Queued"],
+        sending: ["pill-warn", "dot-warn", "Sending"],
+        dry_run: ["pill-ok", "dot-ok", "Dry run"],
         sent: ["pill-ok", "dot-ok", "Sent"],
         failed: ["pill-err", "dot-err", "Failed"],
         approved: ["pill-ok", "dot-ok", "Approved"],
-        fit: ["pill-ok", "dot-ok", "Fit"],
         rejected: ["pill-err", "dot-err", "Rejected"],
+        fit: ["pill-ok", "dot-ok", "Fit"],
         not_fit: ["", "dot-muted", "Not fit"],
-        unknown: ["pill-warn", "dot-warn", "Unknown"]
+        unknown: ["pill-warn", "dot-warn", "Unknown"],
+        never: ["", "dot-muted", "Never run"]
       };
       const [cls, dot, label] = map[status] || ["", "dot-muted", status];
       return `<span class="pill ${cls}"><span class="dot ${dot}"></span>${esc(label)}</span>`;
@@ -565,14 +916,25 @@
         const res = await fetch("/health");
         if (res.ok) {
           dot.className = "dot dot-ok";
-          text.textContent = "/health ok";
+          text.textContent = "API healthy";
         } else {
           dot.className = "dot dot-err";
-          text.textContent = "/health degraded";
+          text.textContent = "API degraded";
         }
       } catch {
         dot.className = "dot dot-err";
-        text.textContent = "/health offline";
+        text.textContent = "API offline";
+      }
+    }
+
+    async function loadTraceForThread(threadId) {
+      if (!threadId) return;
+      try {
+        const data = await apiFetch(`/runs/${encodeURIComponent(threadId)}`);
+        state.traceCache[threadId] = data.events || [];
+        if (state.view === "inbox" && state.ctxTab === "trace") renderInbox();
+      } catch {
+        state.traceCache[threadId] = [];
       }
     }
 
@@ -584,28 +946,21 @@
         return;
       }
       try {
-        const [leadsData, runsData, outboxData, icpData, setsData] = await Promise.all([
+        const [leadsData, runsData, outboxData, icpData, setsData, actData] = await Promise.all([
           apiFetch("/leads"),
           apiFetch("/runs"),
           apiFetch("/outbox"),
           apiFetch("/icp"),
-          apiFetch("/lead-sets")
+          apiFetch("/lead-sets"),
+          apiFetch("/activity?limit=150").catch(() => ({ events: [] }))
         ]);
         state.leads = leadsData.leads || [];
         state.runs = runsData.runs || [];
         state.outbox = outboxData.messages || [];
+        if (outboxData.worker) state.worker = outboxData.worker;
         if (icpData && icpData.icp) state.icp = icpData.icp;
         state.leadSets = setsData.lead_sets || [];
-
-        // Drop pending thread metadata for drafts that already have a decision
-        let changed = false;
-        for (const run of state.runs) {
-          if (run.decision && state.pendingMap[run.draft_id]) {
-            delete state.pendingMap[run.draft_id];
-            changed = true;
-          }
-        }
-        if (changed) savePendingMap();
+        state.activity = actData.events || [];
       } catch (err) {
         toast(err.message, "err");
       }
@@ -616,7 +971,7 @@
       if (state.inboxFilter === "pending") {
         return state.runs.filter((r) => statusOfRun(r) === "awaiting_approval");
       }
-      if (state.inboxFilter === "decided") {
+      if (state.inboxFilter === "done") {
         return state.runs.filter((r) => statusOfRun(r) !== "awaiting_approval");
       }
       return state.runs;
@@ -624,14 +979,20 @@
 
     function renderChrome() {
       const pendingCount = state.runs.filter((r) => statusOfRun(r) === "awaiting_approval").length;
+      const queuedCount = state.outbox.filter((m) => m.status === "queued" || m.status === "sending").length;
+      const errCount = state.activity.filter((e) => e.level === "error").length;
+
       document.getElementById("count-inbox").textContent = pendingCount;
       document.getElementById("count-leads").textContent = state.leads.length;
-      document.getElementById("count-outbox").textContent = state.outbox.length;
-      document.getElementById("count-runs").textContent = state.runs.length;
+      document.getElementById("count-outbox").textContent = queuedCount;
+      const errBadge = document.getElementById("count-errors");
+      errBadge.textContent = `${errCount}!`;
+      errBadge.classList.toggle("hidden", errCount === 0);
 
       const icpSummary = document.getElementById("icp-chip-summary");
       if (icpSummary) {
-        icpSummary.textContent = `${state.icp.industry} · ${state.icp.min_employees}–${state.icp.max_employees} employees`;
+        icpSummary.textContent = (state.icp.description || "").trim()
+          || `${state.icp.industry} · ${state.icp.min_employees}–${state.icp.max_employees} employees`;
       }
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -639,10 +1000,9 @@
       });
 
       const titles = {
-        inbox: ["Approval Inbox", "Review evidence, edit drafts, approve or reject"],
-        leads: ["Leads", "PostgreSQL leads & ICP fit"],
-        outbox: ["Outbox", "Approved messages queued in PostgreSQL"],
-        activity: ["Run History", "Persisted drafts, decisions & outbox state"]
+        inbox: ["Inbox", "Approve or reject paused outreach drafts without scrolling"],
+        leads: ["Leads", "Search leads, import lists, or launch runs"],
+        outbox: ["Outbox & Activity", "Automatic FIFO sending queue and full backend trace log"]
       };
       document.getElementById("topbar-title").textContent = titles[state.view][0];
       document.getElementById("topbar-sub").textContent = titles[state.view][1];
@@ -654,137 +1014,166 @@
       const active = list.find((r) => r.draft_id === state.selectedId) || list[0] || null;
       if (active) state.selectedId = active.draft_id;
 
-      const meta = active ? state.pendingMap[active.draft_id] : null;
+      const latestByLead = latestRunByLead();
       const st = active ? statusOfRun(active) : null;
-      const isPending = active && st === "awaiting_approval";
-      const canResume = Boolean(isPending && meta && meta.thread_id);
+      const isPending = Boolean(active && st === "awaiting_approval");
+      const canResume = Boolean(isPending && active.thread_id);
       const cached = active ? state.editCache[active.draft_id] : null;
       const subjectVal = cached ? cached.subject : (active ? active.subject : "");
       const bodyVal = cached ? cached.body : (active ? active.body : "");
+      const fit = active && active.fit ? active.fit : null;
+      const traceEvents = active && active.thread_id ? state.traceCache[active.thread_id] : null;
+
+      if (active && active.thread_id && state.ctxTab === "trace" && traceEvents === null) {
+        loadTraceForThread(active.thread_id);
+      }
 
       ws.innerHTML = `
         <div class="tri-col">
-          <!-- Column 1: Queue -->
+          <!-- Queue -->
           <section class="pane pane-queue">
             <div class="pane-header">
               <div class="filter-row">
-                ${[["pending", "Needs review"], ["all", "All"], ["decided", "Reviewed"]].map(([k, lbl]) =>
+                ${[["pending", "Pending"], ["done", "Done"], ["all", "All"]].map(([k, lbl]) =>
                   `<button class="filter-btn ${state.inboxFilter === k ? "active" : ""}" data-filter="${k}">${lbl}</button>`
                 ).join("")}
               </div>
             </div>
-            <div style="flex:1;">
+            <div class="pane-scroll">
               ${list.length ? list.map((r) => {
                 const rst = statusOfRun(r);
-                const dot = rst === "awaiting_approval" ? "dot-warn" : rst === "rejected" ? "dot-err" : "dot-ok";
+                const dot = rst === "awaiting_approval" ? "dot-warn" : rst === "rejected" || rst === "failed" ? "dot-err" : "dot-ok";
                 const sel = active && r.draft_id === active.draft_id ? "selected" : "";
+                const isLatest = latestByLead[r.lead_id]?.draft_id === r.draft_id;
                 return `
                   <button class="queue-item ${sel}" data-draft="${esc(r.draft_id)}">
                     <div class="queue-top">
-                      <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                      <span style="display:flex;align-items:center;gap:7px;min-width:0;">
                         <span class="dot ${dot}"></span>
                         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.company)}</span>
                       </span>
+                      ${isLatest ? "" : `<span class="queue-tag">older</span>`}
                     </div>
-                    <div class="queue-meta">${esc(r.contact_name || "")} · ${esc(rst)}</div>
-                    <div class="queue-id">${esc(r.draft_id.slice(0, 13))}</div>
+                    <div class="queue-meta">${esc(r.contact_name || r.to)} · ${esc(rst.replace("_", " "))}</div>
                   </button>
                 `;
               }).join("") : `
                 <div class="empty">
-                  <h3>No drafts here</h3>
-                  <p style="margin:0;">Start a workflow run for a fit lead to review it here.</p>
+                  <h3>Nothing in ${esc(state.inboxFilter)}</h3>
+                  <p style="margin:0;">Start a new run from Leads or the top button.</p>
                 </div>
               `}
             </div>
           </section>
 
-          <!-- Column 2: Draft Canvas -->
+          <!-- Draft Canvas (sticky approval actions at TOP) -->
           <section class="pane pane-draft">
             ${active ? `
-              <div class="pane-header">
+              <div class="draft-topbar">
                 <div style="min-width:0;">
-                  <div style="font-weight:600;font-size:14px;">${esc(active.company)}</div>
-                  <div class="muted mono" style="font-size:12px;">To: ${esc(active.to)}</div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-weight:600;font-size:14px;">${esc(active.company)}</span>
+                    ${statusPill(st)}
+                    ${active.thread_id ? `<span class="chip mono">${esc(active.thread_id)}</span>` : ""}
+                  </div>
+                  <div class="muted mono" style="font-size:11px;margin-top:2px;">To: ${esc(active.to)}</div>
                 </div>
-                ${statusPill(st)}
-              </div>
-
-              <div class="draft-body-wrap">
-                <div class="ribbon">
-                  <span class="chip">Lead: <strong>${esc(active.lead_id)}</strong></span>
-                  <span class="chip mono">${esc(active.draft_id.slice(0, 13))}</span>
-                  ${meta && meta.thread_id ? `<span class="chip mono">thread: ${esc(meta.thread_id)}</span>` : ""}
-                </div>
-
-                <div class="field">
-                  <label for="draft-subject">Subject</label>
-                  <input id="draft-subject" class="input" type="text" value="${esc(subjectVal)}" ${isPending ? "" : "disabled"} />
-                </div>
-                <div class="field" style="flex:1;">
-                  <label for="draft-body">Message body</label>
-                  <textarea id="draft-body" class="textarea" ${isPending ? "" : "disabled"}>${esc(bodyVal)}</textarea>
+                <div class="draft-actions">
+                  ${isPending ? `
+                    <button id="btn-save-draft" class="btn btn-sm">Save Edit</button>
+                    <button id="btn-reject" class="btn btn-danger btn-sm" ${canResume ? "" : "disabled"}>Reject</button>
+                    <button id="btn-approve" class="btn btn-primary btn-sm" ${canResume ? "" : "disabled"}>Approve &amp; Queue</button>
+                  ` : `<span class="muted" style="font-size:12px;">Locked (${esc(st.replace("_", " "))})</span>`}
                 </div>
               </div>
 
-              ${isPending ? `
-                <div class="action-bar">
-                  <div class="muted" style="font-size:12px;">
-                    ${canResume
-                      ? "Edits are saved to PostgreSQL before resuming."
-                      : "Started outside this browser (no thread ID saved). Run via <span class='mono'>+ New Run</span> to approve from UI."}
+              <div class="pane-scroll">
+                <div class="draft-body-wrap">
+                  ${isPending && !canResume ? `
+                    <div class="notice-bar notice-warn">
+                      <span>This legacy draft has no stored <span class="mono">thread_id</span> (created before Milestone 1). Run migration <span class="mono">007</span> and start a new run to approve from UI.</span>
+                    </div>
+                  ` : ""}
+                  <div class="field">
+                    <label for="draft-subject">Subject</label>
+                    <input id="draft-subject" class="input" type="text" value="${esc(subjectVal)}" ${isPending ? "" : "disabled"} />
                   </div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button id="btn-save-draft" class="btn" ${canResume ? "" : ""}>Save Edit</button>
-                    <button id="btn-reject" class="btn btn-danger" ${canResume ? "" : "disabled"}>Reject</button>
-                    <button id="btn-approve" class="btn btn-primary" ${canResume ? "" : "disabled"}>Approve &amp; Queue</button>
+                  <div class="field" style="flex:1;">
+                    <label for="draft-body">Message body</label>
+                    <textarea id="draft-body" class="textarea draft-textarea" ${isPending ? "" : "disabled"}>${esc(bodyVal)}</textarea>
                   </div>
                 </div>
-              ` : `
-                <div class="action-bar">
-                  <span class="muted" style="font-size:12px;">Decision recorded in PostgreSQL: <strong style="color:var(--text);">${esc(st)}</strong>. Draft is locked.</span>
-                </div>
-              `}
+              </div>
             ` : `
               <div class="empty" style="flex:1;justify-content:center;">
-                <h3>Inbox clear</h3>
-                <p style="margin:0;">Click <strong>+ New Run</strong> to start a LangGraph workflow.</p>
-                <button id="btn-empty-run" class="btn btn-primary">+ New Run</button>
+                <h3>Inbox is clear</h3>
+                <p style="margin:0;">Approved drafts automatically move to Outbox and send sequentially.</p>
+                <button id="btn-empty-run" class="btn btn-primary btn-sm">+ New Run</button>
               </div>
             `}
           </section>
 
-          <!-- Column 3: Context & Proof -->
+          <!-- Context & Trace -->
           <aside class="pane pane-ctx">
-            ${active ? `
-              <div class="ctx-body">
-                <div>
-                  <div class="ctx-title">Account Context</div>
-                  <div class="kv">
-                    <span class="kv-k">Industry</span><span>${esc(active.industry || "missing")}</span>
-                    <span class="kv-k">Employees</span><span class="mono">${esc(active.employee_count ?? "—")}</span>
-                    <span class="kv-k">Contact</span><span>${esc(active.contact_name || "—")}</span>
-                    <span class="kv-k">Created</span><span class="mono">${esc((active.created_at || "").slice(0, 19).replace("T", " "))}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="ctx-title">Research Summary</div>
-                  <div class="evidence-card">${esc(meta && meta.research_summary ? meta.research_summary : "No research summary stored for this run (research skipped or started before Phase 8).")}</div>
-                </div>
-
-                <div>
-                  <div class="ctx-title">Workflow State</div>
-                  <div class="timeline">
-                    <div class="step-row"><span class="step-left"><span class="dot dot-ok"></span>lookup</span><span class="step-right">${esc(active.lead_id)}</span></div>
-                    <div class="step-row"><span class="step-left"><span class="dot dot-ok"></span>qualify</span><span class="step-right">fit</span></div>
-                    <div class="step-row"><span class="step-left"><span class="dot dot-ok"></span>draft</span><span class="step-right">saved</span></div>
-                    <div class="step-row"><span class="step-left"><span class="dot ${st === "awaiting_approval" ? "dot-warn" : st === "rejected" ? "dot-err" : "dot-ok"}"></span>approval</span><span class="step-right">${esc(st === "awaiting_approval" ? "paused" : active.decision || st)}</span></div>
-                    <div class="step-row"><span class="step-left"><span class="dot ${active.outbox_status ? "dot-ok" : "dot-muted"}"></span>deliver</span><span class="step-right">${esc(active.outbox_status || "waiting")}</span></div>
-                  </div>
-                </div>
+            <div class="pane-header">
+              <div class="subtabs">
+                <button class="subtab ${state.ctxTab === "context" ? "active" : ""}" data-ctx="context">Context</button>
+                <button class="subtab ${state.ctxTab === "trace" ? "active" : ""}" data-ctx="trace">Trace</button>
               </div>
-            ` : `<div class="ctx-body muted">Select a draft to inspect account context and workflow state.</div>`}
+            </div>
+            <div class="pane-scroll">
+              ${active ? (state.ctxTab === "context" ? `
+                <div class="ctx-body">
+                  <div>
+                    <div class="ctx-title">Account</div>
+                    <div class="kv">
+                      <span class="kv-k">Lead ID</span><span class="mono">${esc(active.lead_id)}</span>
+                      <span class="kv-k">Contact</span><span>${esc(active.contact_name || "—")}</span>
+                      <span class="kv-k">Industry</span><span>${esc(active.industry || "missing")}</span>
+                      <span class="kv-k">Employees</span><span class="mono">${esc(active.employee_count ?? "—")}</span>
+                      <span class="kv-k">Created</span><span class="mono">${esc(fmtTime(active.created_at))}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="ctx-title">ICP Qualification</div>
+                    <div class="evidence-card">
+                      ${fit ? `
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                          ${statusPill(fit.status || "unknown")}
+                          ${typeof fit.score === "number" ? `<span class="mono">Score: ${fit.score}/100</span>` : ""}
+                        </div>
+                        <div>${esc(fit.reason || "No reasoning recorded.")}</div>
+                        ${(fit.matched || []).length ? `<div class="chip-list">${fit.matched.map((m) => `<span class="chip">✓ ${esc(m)}</span>`).join("")}</div>` : ""}
+                        ${(fit.unverified || []).length ? `<div class="chip-list">${fit.unverified.map((u) => `<span class="chip">? ${esc(u)}</span>`).join("")}</div>` : ""}
+                      ` : `<span class="muted">Qualified before grounding storage was added.</span>`}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="ctx-title">Research Evidence</div>
+                    <div class="evidence-card">${active.research_summary ? renderTextWithLinks(active.research_summary) : `<span class="muted">No live research summary saved for this run.</span>`}</div>
+                    ${(active.cited_source_ids || []).length ? `<div class="chip-list">${active.cited_source_ids.map((id) => `<span class="chip mono">${esc(id)}</span>`).join("")}</div>` : ""}
+                  </div>
+                </div>
+              ` : `
+                <div class="ctx-body">
+                  <div class="ctx-title">Run Trace ${active.thread_id ? `(${esc(active.thread_id)})` : ""}</div>
+                  ${!active.thread_id ? `<div class="muted">No <span class="mono">thread_id</span> attached to this legacy draft.</div>` :
+                    !Array.isArray(traceEvents) ? `<div class="muted">Loading trace events…</div>` :
+                    traceEvents.length ? `<div class="trace-list">${traceEvents.map((ev) => `
+                      <div class="trace-item ${ev.level === "error" ? "trace-item-err" : ""}">
+                        <div class="trace-head">
+                          <span>${esc(ev.event_type)}</span>
+                          <span class="trace-time">${esc(fmtTime(ev.created_at).slice(11))}</span>
+                        </div>
+                        <div class="trace-msg">${esc(ev.message)}</div>
+                        ${ev.details && Object.keys(ev.details).length ? `<details class="log-details"><summary>Details</summary><pre>${esc(JSON.stringify(ev.details, null, 2))}</pre></details>` : ""}
+                      </div>
+                    `).join("")}</div>` : `<div class="muted">No trace events recorded for this thread yet.</div>`}
+                </div>
+              `) : `<div class="ctx-body muted">Select a draft to inspect context and trace events.</div>`}
+            </div>
           </aside>
         </div>
       `;
@@ -793,19 +1182,29 @@
         b.addEventListener("click", () => { state.inboxFilter = b.dataset.filter; renderInbox(); });
       });
       ws.querySelectorAll(".queue-item").forEach((b) => {
-        b.addEventListener("click", () => { state.selectedId = b.dataset.draft; renderInbox(); });
+        b.addEventListener("click", () => {
+          state.selectedId = b.dataset.draft;
+          const next = state.runs.find((r) => r.draft_id === state.selectedId);
+          if (state.ctxTab === "trace" && next?.thread_id) loadTraceForThread(next.thread_id);
+          renderInbox();
+        });
+      });
+      ws.querySelectorAll("[data-ctx]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.ctxTab = b.dataset.ctx;
+          if (state.ctxTab === "trace" && active?.thread_id) loadTraceForThread(active.thread_id);
+          renderInbox();
+        });
       });
       const emptyBtn = document.getElementById("btn-empty-run");
-      if (emptyBtn) emptyBtn.addEventListener("click", openRunModal);
+      if (emptyBtn) emptyBtn.addEventListener("click", () => openRunModal());
 
       if (active && isPending) {
         const subjEl = document.getElementById("draft-subject");
         const bodyEl = document.getElementById("draft-body");
-        const saveLocal = () => {
-          state.editCache[active.draft_id] = { subject: subjEl.value, body: bodyEl.value };
-        };
-        subjEl.addEventListener("input", saveLocal);
-        bodyEl.addEventListener("input", saveLocal);
+        const cacheEdits = () => { state.editCache[active.draft_id] = { subject: subjEl.value, body: bodyEl.value }; };
+        subjEl.addEventListener("input", cacheEdits);
+        bodyEl.addEventListener("input", cacheEdits);
 
         document.getElementById("btn-save-draft").addEventListener("click", async () => {
           try {
@@ -814,19 +1213,24 @@
               body: JSON.stringify({ subject: subjEl.value, body: bodyEl.value })
             });
             delete state.editCache[active.draft_id];
-            toast("Draft updated in PostgreSQL.", "ok");
+            toast("Draft saved.", "ok");
             await refreshAll();
           } catch (err) { toast(err.message, "err"); }
         });
 
         if (canResume) {
-          document.getElementById("btn-approve").addEventListener("click", async () => {
-            await handleResume(active, meta.thread_id, "APPROVE", subjEl.value, bodyEl.value);
-          });
-          document.getElementById("btn-reject").addEventListener("click", async () => {
-            await handleResume(active, meta.thread_id, "REJECT", subjEl.value, bodyEl.value);
-          });
+          document.getElementById("btn-approve").addEventListener("click", () =>
+            handleResume(active, active.thread_id, "APPROVE", subjEl.value, bodyEl.value)
+          );
+          document.getElementById("btn-reject").addEventListener("click", () =>
+            handleResume(active, active.thread_id, "REJECT", subjEl.value, bodyEl.value)
+          );
         }
+      }
+
+      if (active?.thread_id && state.ctxTab === "trace" && state.traceCache[active.thread_id] === undefined) {
+        state.traceCache[active.thread_id] = null;
+        loadTraceForThread(active.thread_id);
       }
     }
 
@@ -844,15 +1248,13 @@
           method: "POST",
           body: JSON.stringify({ decision })
         });
-        delete state.pendingMap[run.draft_id];
         delete state.editCache[run.draft_id];
-        savePendingMap();
-        toast(
-          res.status === "queued" || res.status === "already_queued"
-            ? `Approved & queued ${run.company} (status: ${res.status}).`
-            : `Rejected ${run.company} — not queued.`,
-          res.status === "rejected" ? "warn" : "ok"
-        );
+        delete state.traceCache[threadId];
+        if (res.status === "queued" || res.status === "already_queued") {
+          toast(`Approved ${run.company} — queued for automatic sending.`, "ok");
+        } else {
+          toast(`Rejected ${run.company} — nothing queued.`, "warn");
+        }
         await refreshAll();
       } catch (err) {
         toast(err.message, "err");
@@ -863,75 +1265,112 @@
 
     function renderLeads() {
       const ws = document.getElementById("workspace");
+      const latest = latestRunByLead();
+      const q = state.leadsSearch.trim().toLowerCase();
+      const visibleLeads = q
+        ? state.leads.filter((l) =>
+            [l.company, l.id, l.contact_name, l.contact_email, l.industry]
+              .some((v) => String(v || "").toLowerCase().includes(q))
+          )
+        : state.leads;
       const checkedCount = state.selectedLeadIds.size;
+
       ws.innerHTML = `
-        <div class="pane-header">
-          <div class="muted">
-            Active ICP: <strong style="color:var(--text);">${esc(state.icp.industry)}, ${state.icp.min_employees}–${state.icp.max_employees} employees</strong>
-            <button id="btn-inline-icp" class="btn" style="margin-left:8px;padding:3px 8px;">Edit ICP</button>
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="subtabs">
+              <button class="subtab ${state.leadsTab === "all" ? "active" : ""}" data-ltab="all">All Leads (${state.leads.length})</button>
+              <button class="subtab ${state.leadsTab === "sets" ? "active" : ""}" data-ltab="sets">Saved Sets (${state.leadSets.length})</button>
+            </div>
+            ${state.leadsTab === "all" ? `<input id="leads-search" class="input" style="width:220px;padding:5px 9px;" type="search" value="${esc(state.leadsSearch)}" placeholder="Search company or contact…" />` : ""}
           </div>
-          <div style="display:flex;gap:8px;">
-            <button id="btn-open-bulk" class="btn">Bulk Import</button>
-            <button id="btn-toggle-lead" class="btn">+ Add Lead</button>
+          <div class="toolbar-right">
+            <button id="btn-open-bulk" class="btn btn-sm">Import CSV/JSON</button>
+            <button id="btn-open-add-lead" class="btn btn-primary btn-sm">+ Add Lead</button>
           </div>
         </div>
-        ${state.showAddLead ? `
-          <form id="lead-form" style="padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card);display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
-            <input id="l-id" class="input mono" required placeholder="lead-3" />
-            <input id="l-company" class="input" required placeholder="Company" />
-            <input id="l-name" class="input" placeholder="Contact name" />
-            <input id="l-email" class="input" type="email" placeholder="email@example.com" />
-            <input id="l-ind" class="input" placeholder="Industry" value="${esc(state.icp.industry)}" />
-            <input id="l-emp" class="input" type="number" min="0" placeholder="Employees" value="50" />
-            <button type="submit" class="btn btn-primary">Save</button>
-          </form>
+
+        ${state.leadsTab === "all" && checkedCount > 0 ? `
+          <div class="selection-bar">
+            <span style="font-weight:500;">${checkedCount} lead(s) selected</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input id="set-name" class="input" style="width:180px;padding:4px 8px;" placeholder="Set name (optional)" />
+              <button id="btn-save-set" class="btn btn-sm">Save Set</button>
+              <button id="btn-clear-sel" class="btn btn-sm">Clear</button>
+            </div>
+          </div>
         ` : ""}
-        <div style="padding:10px 16px;border-bottom:1px solid var(--border);background:var(--sidebar);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <form id="lead-set-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-            <input id="set-name" class="input" style="width:200px;padding:5px 9px;" placeholder="New lead set name" ${checkedCount ? "" : "disabled"} />
-            <button type="submit" class="btn" ${checkedCount ? "" : "disabled"}>Save set (${checkedCount} selected)</button>
-          </form>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
-            ${state.leadSets.length ? state.leadSets.map((s) => `
-              <span class="chip" style="display:inline-flex;align-items:center;gap:8px;" title="${esc(s.lead_ids.join(', '))}">
-                <strong>${esc(s.name)}</strong>
-                <span class="mono muted">${esc(s.lead_ids.join(", "))}</span>
-                <button class="btn btn-primary btn-run-set" data-set="${esc(s.id)}" style="padding:2px 8px;">Run batch</button>
-              </span>
-            `).join("") : `<span class="muted">No lead sets saved yet — check rows to create one.</span>`}
+
+        ${state.leadsTab === "all" ? `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:34px;"></th>
+                  <th>Company</th>
+                  <th>Contact</th>
+                  <th>Industry</th>
+                  <th>Employees</th>
+                  <th>Last Run</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${visibleLeads.length ? visibleLeads.map((l) => {
+                  const last = latest[l.id];
+                  const lastStatus = last ? statusOfRun(last) : "never";
+                  const checked = state.selectedLeadIds.has(l.id) ? "checked" : "";
+                  return `
+                    <tr>
+                      <td><input type="checkbox" class="lead-check" data-lead="${esc(l.id)}" ${checked} /></td>
+                      <td><div style="font-weight:600;">${esc(l.company)}</div><div class="mono muted" style="font-size:11px;">${esc(l.id)}</div></td>
+                      <td>${esc(l.contact_name || "—")}<div class="mono muted" style="font-size:11px;">${esc(l.contact_email || "")}</div></td>
+                      <td>${esc(l.industry || "—")}</td>
+                      <td class="mono">${esc(l.employee_count ?? "—")}</td>
+                      <td>${statusPill(lastStatus)}</td>
+                      <td style="text-align:right;"><button class="btn btn-sm btn-run-row" data-lead="${esc(l.id)}">Run</button></td>
+                    </tr>
+                  `;
+                }).join("") : `<tr><td colspan="7"><div class="empty"><h3>No matching leads</h3><p style="margin:0;">Try a different search or import leads.</p></div></td></tr>`}
+              </tbody>
+            </table>
           </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:36px;"></th><th>Company</th><th>Contact</th><th>Industry</th><th>Employees</th><th>ICP Fit</th><th style="text-align:right;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.leads.map((l) => {
-                const fit = computeFit(l);
-                const checked = state.selectedLeadIds.has(l.id) ? "checked" : "";
-                return `
+        ` : `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Set Name</th><th>Leads</th><th style="text-align:right;">Action</th></tr>
+              </thead>
+              <tbody>
+                ${state.leadSets.length ? state.leadSets.map((s) => `
                   <tr>
-                    <td><input type="checkbox" class="lead-check" data-lead="${esc(l.id)}" ${checked} /></td>
-                    <td><div style="font-weight:600;">${esc(l.company)}</div><div class="mono muted">${esc(l.id)}</div></td>
-                    <td>${esc(l.contact_name || "—")}<div class="mono muted">${esc(l.contact_email || "")}</div></td>
-                    <td>${esc(l.industry || "missing")}</td>
-                    <td class="mono">${esc(l.employee_count ?? "—")}</td>
-                    <td>${statusPill(fit.status)}</td>
-                    <td style="text-align:right;"><button class="btn btn-run-row" data-lead="${esc(l.id)}">Run</button></td>
+                    <td style="font-weight:600;">${esc(s.name)}</td>
+                    <td class="mono muted">${esc(s.lead_ids.join(", "))}</td>
+                    <td style="text-align:right;"><button class="btn btn-primary btn-sm btn-run-set" data-set="${esc(s.id)}">Run Batch (${s.lead_ids.length})</button></td>
                   </tr>
-                `;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>
+                `).join("") : `<tr><td colspan="3"><div class="empty"><h3>No saved sets yet</h3><p style="margin:0;">Select rows under All Leads to save a reusable batch.</p></div></td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `}
       `;
-      document.getElementById("btn-inline-icp").addEventListener("click", openIcpModal);
+
+      ws.querySelectorAll("[data-ltab]").forEach((b) => {
+        b.addEventListener("click", () => { state.leadsTab = b.dataset.ltab; renderLeads(); });
+      });
+      const searchEl = document.getElementById("leads-search");
+      if (searchEl) {
+        searchEl.addEventListener("input", (e) => {
+          state.leadsSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderLeads();
+          const refocused = document.getElementById("leads-search");
+          if (refocused) { refocused.focus(); refocused.setSelectionRange(pos, pos); }
+        });
+      }
       document.getElementById("btn-open-bulk").addEventListener("click", openBulkModal);
-      document.getElementById("btn-toggle-lead").addEventListener("click", () => {
-        state.showAddLead = !state.showAddLead; renderLeads();
+      document.getElementById("btn-open-add-lead").addEventListener("click", () => {
+        document.getElementById("add-lead-modal").classList.remove("hidden");
       });
       ws.querySelectorAll(".lead-check").forEach((cb) => {
         cb.addEventListener("change", () => {
@@ -940,19 +1379,27 @@
           renderLeads();
         });
       });
-      document.getElementById("lead-set-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const name = document.getElementById("set-name").value.trim();
-        if (!name || !state.selectedLeadIds.size) return;
-        try {
-          await apiFetch("/lead-sets", {
-            method: "POST",
-            body: JSON.stringify({ name, lead_ids: Array.from(state.selectedLeadIds) })
-          });
-          state.selectedLeadIds.clear();
-          toast(`Saved lead set "${name}".`, "ok");
-          await refreshAll();
-        } catch (err) { toast(err.message, "err"); }
+      const clearBtn = document.getElementById("btn-clear-sel");
+      if (clearBtn) clearBtn.addEventListener("click", () => { state.selectedLeadIds.clear(); renderLeads(); });
+      const saveSetBtn = document.getElementById("btn-save-set");
+      if (saveSetBtn) {
+        saveSetBtn.addEventListener("click", async () => {
+          const name = (document.getElementById("set-name")?.value || "").trim();
+          if (!name) { toast("Enter a name for the lead set.", "warn"); return; }
+          try {
+            await apiFetch("/lead-sets", {
+              method: "POST",
+              body: JSON.stringify({ name, lead_ids: Array.from(state.selectedLeadIds) })
+            });
+            state.selectedLeadIds.clear();
+            state.leadsTab = "sets";
+            toast(`Saved set "${name}".`, "ok");
+            await refreshAll();
+          } catch (err) { toast(err.message, "err"); }
+        });
+      }
+      ws.querySelectorAll(".btn-run-row").forEach((b) => {
+        b.addEventListener("click", () => openRunModal(b.dataset.lead));
       });
       ws.querySelectorAll(".btn-run-set").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -963,160 +1410,181 @@
               method: "POST",
               body: JSON.stringify({ question: null })
             });
-            let paused = 0;
-            let stopped = 0;
-            let firstDraft = null;
-            for (const item of res.results || []) {
-              if (item.status === "awaiting_approval" && item.approval) {
-                paused += 1;
-                const dId = item.approval.draft_id;
-                if (!firstDraft) firstDraft = dId;
-                state.pendingMap[dId] = {
-                  thread_id: item.thread_id,
-                  research_summary: item.research_summary || null,
-                  fit: item.fit || null
-                };
-              } else {
-                stopped += 1;
-              }
-            }
-            savePendingMap();
-            toast(`Batch "${res.name}": ${paused} paused for review, ${stopped} stopped.`, "ok");
-            if (firstDraft) {
-              state.view = "inbox";
-              state.inboxFilter = "pending";
-              state.selectedId = firstDraft;
-            }
+            const paused = (res.results || []).filter((i) => i.status === "awaiting_approval").length;
+            toast(`Batch "${res.name}" finished: ${paused} ready for review.`, "ok");
+            state.view = "inbox";
+            state.inboxFilter = "pending";
             await refreshAll();
           } catch (err) {
             btn.disabled = false;
-            btn.textContent = "Run batch";
+            btn.textContent = "Run Batch";
             toast(err.message, "err");
           }
         });
-      });
-      const form = document.getElementById("lead-form");
-      if (form) {
-        form.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const rawEmp = document.getElementById("l-emp").value.trim();
-          try {
-            await apiFetch("/leads", {
-              method: "POST",
-              body: JSON.stringify({
-                id: document.getElementById("l-id").value.trim(),
-                company: document.getElementById("l-company").value.trim(),
-                contact_name: document.getElementById("l-name").value.trim() || null,
-                contact_email: document.getElementById("l-email").value.trim() || null,
-                industry: document.getElementById("l-ind").value.trim() || null,
-                employee_count: rawEmp === "" ? null : Number(rawEmp)
-              })
-            });
-            state.showAddLead = false;
-            toast("Lead saved to PostgreSQL.", "ok");
-            await refreshAll();
-          } catch (err) { toast(err.message, "err"); }
-        });
-      }
-      ws.querySelectorAll(".btn-run-row").forEach((b) => {
-        b.addEventListener("click", () => openRunModal(b.dataset.lead));
       });
     }
 
     function renderOutbox() {
       const ws = document.getElementById("workspace");
-      if (!state.outbox.length) {
-        ws.innerHTML = `<div class="empty"><h3>Outbox is empty</h3><p style="margin:0;">Only explicitly approved drafts appear here.</p></div>`;
-        return;
-      }
+      const mode = (state.worker.mode || "dry_run").toUpperCase();
+      const paused = Boolean(state.worker.paused);
+      const queued = state.outbox.filter((m) => m.status === "queued" || m.status === "sending").length;
+      const sent = state.outbox.filter((m) => m.status === "sent" || m.status === "dry_run").length;
+      const failed = state.outbox.filter((m) => m.status === "failed").length;
+
+      const filteredEvents = state.activityFilter === "errors"
+        ? state.activity.filter((e) => e.level === "error")
+        : state.activity;
+
+      // FIFO display order numbers for queued messages
+      const fifoOrder = {};
+      const queuedAsc = [...state.outbox]
+        .filter((m) => m.status === "queued" || m.status === "sending")
+        .sort((a, b) => String(a.queued_at).localeCompare(String(b.queued_at)));
+      queuedAsc.forEach((m, i) => { fifoOrder[m.draft_id] = i + 1; });
+
       ws.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Subject</th><th>Recipient</th><th>Status</th><th>Draft ID</th><th>Queued</th><th style="text-align:right;">Delivery</th></tr></thead>
-            <tbody>
-              ${state.outbox.map((m) => `
-                <tr>
-                  <td><div style="font-weight:600;">${esc(m.subject)}</div><div class="muted" style="margin-top:4px;white-space:pre-wrap;max-width:460px;">${esc(m.body)}</div></td>
-                  <td class="mono">${esc(m.to)}</td>
-                  <td>${statusPill(m.status)}</td>
-                  <td class="mono muted">${esc(m.draft_id.slice(0, 13))}</td>
-                  <td class="mono muted">${esc((m.queued_at || "").slice(0, 19).replace("T", " "))}</td>
-                  <td style="text-align:right;">
-                    ${m.status === "sent"
-                      ? `<span class="muted">Sent</span>`
-                      : `<button class="btn btn-primary btn-send-mcp" data-draft="${esc(m.draft_id)}">Send via MCP</button>`}
-                  </td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
+        <div class="status-strip">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="pill ${mode === "SMTP" ? "pill-ok" : "pill-warn"}"><span class="dot ${mode === "SMTP" ? "dot-ok" : "dot-warn"}"></span>${mode === "SMTP" ? "SMTP LIVE" : "DRY RUN"}</span>
+            <span class="pill ${paused ? "pill-err" : "pill-ok"}">${paused ? "Auto-send Paused" : "Auto-send Active"}</span>
+            <span class="muted">Queued: <strong>${queued}</strong> · Completed: <strong>${sent}</strong> · Failed: <strong>${failed}</strong></span>
+            ${state.worker.pause_reason ? `<span class="err-text" style="margin:0;">${esc(state.worker.pause_reason)}</span>` : ""}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="btn-toggle-worker" class="btn btn-sm">${paused ? "Resume Auto-send" : "Pause Auto-send"}</button>
+          </div>
         </div>
+
+        <div class="toolbar">
+          <div class="subtabs">
+            <button class="subtab ${state.outboxTab === "queue" ? "active" : ""}" data-otab="queue">Queue (${state.outbox.length})</button>
+            <button class="subtab ${state.outboxTab === "activity" ? "active" : ""}" data-otab="activity">Activity Log (${state.activity.length})</button>
+          </div>
+          ${state.outboxTab === "activity" ? `
+            <div class="filter-row">
+              <button class="filter-btn ${state.activityFilter === "all" ? "active" : ""}" data-afilt="all">All</button>
+              <button class="filter-btn ${state.activityFilter === "errors" ? "active" : ""}" data-afilt="errors">Errors only</button>
+            </div>
+          ` : `<span class="muted" style="font-size:12px;">Approved messages send automatically in FIFO order (one by one).</span>`}
+        </div>
+
+        ${state.outboxTab === "queue" ? `
+          <div class="table-wrap">
+            ${state.outbox.length ? `
+              <table>
+                <thead>
+                  <tr><th>Order</th><th>Message</th><th>Recipient</th><th>Status</th><th>Attempts</th><th>Updated</th><th style="text-align:right;">Action</th></tr>
+                </thead>
+                <tbody>
+                  ${state.outbox.map((m) => `
+                    <tr>
+                      <td class="mono muted">${fifoOrder[m.draft_id] ? `#${fifoOrder[m.draft_id]}` : "—"}</td>
+                      <td>
+                        <div style="font-weight:600;">${esc(m.subject)}</div>
+                        ${m.last_error ? `<div class="err-text">${esc(m.last_error)}</div>` : ""}
+                      </td>
+                      <td class="mono">${esc(m.to)}</td>
+                      <td>${statusPill(m.status)}</td>
+                      <td class="mono muted">${esc(m.attempts ?? 0)}</td>
+                      <td class="mono muted">${esc(fmtTime(m.sent_at || m.updated_at || m.queued_at))}</td>
+                      <td style="text-align:right;">
+                        ${m.status === "failed"
+                          ? `<button class="btn btn-sm btn-retry-msg" data-draft="${esc(m.draft_id)}">Retry</button>`
+                          : `<span class="muted" style="font-size:11px;">${m.status === "queued" ? "Auto" : "—"}</span>`}
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            ` : `<div class="empty"><h3>Outbox is empty</h3><p style="margin:0;">Approve a draft in Inbox and it will queue and send automatically.</p></div>`}
+          </div>
+        ` : `
+          <div class="table-wrap">
+            ${filteredEvents.length ? `
+              <table>
+                <thead>
+                  <tr><th>Time</th><th>Level</th><th>Event</th><th>Message &amp; Details</th></tr>
+                </thead>
+                <tbody>
+                  ${filteredEvents.map((ev) => `
+                    <tr>
+                      <td class="mono muted" style="white-space:nowrap;">${esc(fmtTime(ev.created_at))}</td>
+                      <td>${levelPill(ev.level)}</td>
+                      <td class="mono">${esc(ev.event_type)}</td>
+                      <td>
+                        <div>${esc(ev.message)}</div>
+                        ${ev.details && Object.keys(ev.details).length ? `<details class="log-details"><summary>Inspect details</summary><pre>${esc(JSON.stringify(ev.details, null, 2))}</pre></details>` : ""}
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            ` : `<div class="empty"><h3>No activity events</h3><p style="margin:0;">Run a workflow, edit a draft, or update ICP to see trace events here.</p></div>`}
+          </div>
+        `}
       `;
-      ws.querySelectorAll(".btn-send-mcp").forEach((btn) => {
+
+      ws.querySelectorAll("[data-otab]").forEach((b) => {
+        b.addEventListener("click", () => { state.outboxTab = b.dataset.otab; renderOutbox(); });
+      });
+      ws.querySelectorAll("[data-afilt]").forEach((b) => {
+        b.addEventListener("click", () => { state.activityFilter = b.dataset.afilt; renderOutbox(); });
+      });
+      document.getElementById("btn-toggle-worker").addEventListener("click", async () => {
+        try {
+          const res = await apiFetch(paused ? "/outbox/resume" : "/outbox/pause", { method: "POST" });
+          state.worker = res.worker;
+          toast(paused ? "Auto-send resumed." : "Auto-send paused.", paused ? "ok" : "warn");
+          renderOutbox();
+        } catch (err) { toast(err.message, "err"); }
+      });
+      ws.querySelectorAll(".btn-retry-msg").forEach((btn) => {
         btn.addEventListener("click", async () => {
           btn.disabled = true;
-          btn.textContent = "Sending…";
+          btn.textContent = "Retrying…";
           try {
             const res = await apiFetch(`/outbox/${btn.dataset.draft}/send`, { method: "POST" });
-            if (res.mode === "dry_run") {
-              toast(res.message || "MCP dry-run OK (kept queued).", "info");
-            } else {
-              toast(`MCP delivery status: ${res.status} (${res.mode}).`, "ok");
-            }
+            toast(res.status === "dry_run" ? "Dry-run check succeeded." : "Message sent.", "ok");
             await refreshAll();
           } catch (err) {
             btn.disabled = false;
-            btn.textContent = "Send via MCP";
+            btn.textContent = "Retry";
             toast(err.message, "err");
           }
         });
       });
-    }
-
-    function renderActivity() {
-      const ws = document.getElementById("workspace");
-      ws.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Company</th><th>Draft ID</th><th>Status</th><th>Recipient</th><th>Created</th></tr></thead>
-            <tbody>
-              ${state.runs.map((r) => `
-                <tr>
-                  <td><div style="font-weight:600;">${esc(r.company)}</div><div class="mono muted">${esc(r.lead_id)}</div></td>
-                  <td class="mono muted">${esc(r.draft_id.slice(0, 13))}</td>
-                  <td>${statusPill(statusOfRun(r))}</td>
-                  <td class="mono">${esc(r.to)}</td>
-                  <td class="mono muted">${esc((r.created_at || "").slice(0, 19).replace("T", " "))}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
     }
 
     function renderAll() {
       renderChrome();
       if (state.view === "inbox") renderInbox();
       else if (state.view === "leads") renderLeads();
-      else if (state.view === "outbox") renderOutbox();
-      else renderActivity();
+      else renderOutbox();
+    }
+
+    function updateRunDupWarning() {
+      const leadId = document.getElementById("run-lead").value;
+      const warn = document.getElementById("run-dup-warn");
+      const last = latestRunByLead()[leadId];
+      if (!last) { warn.classList.add("hidden"); return; }
+      const st = statusOfRun(last);
+      warn.textContent = `Heads up: this lead already has a previous run (${st.replace("_", " ")}). Running again will create another draft if qualified.`;
+      warn.classList.remove("hidden");
     }
 
     function openRunModal(preselectLeadId = null) {
       const sel = document.getElementById("run-lead");
-      sel.innerHTML = state.leads.map((l) => {
-        const fit = computeFit(l);
-        return `<option value="${esc(l.id)}" ${l.id === preselectLeadId ? "selected" : ""}>${esc(l.company)} (${esc(l.id)} · ${fit.status})</option>`;
-      }).join("");
+      sel.innerHTML = state.leads.map((l) =>
+        `<option value="${esc(l.id)}" ${l.id === preselectLeadId ? "selected" : ""}>${esc(l.company)} (${esc(l.id)})</option>`
+      ).join("");
       document.getElementById("run-question").value = "";
+      updateRunDupWarning();
       document.getElementById("run-modal").classList.remove("hidden");
     }
 
-    function closeRunModal() {
-      document.getElementById("run-modal").classList.add("hidden");
-    }
-
+    function closeRunModal() { document.getElementById("run-modal").classList.add("hidden"); }
+    document.getElementById("run-lead").addEventListener("change", updateRunDupWarning);
     document.getElementById("btn-new-run").addEventListener("click", () => openRunModal());
     document.getElementById("btn-close-run").addEventListener("click", closeRunModal);
     document.getElementById("btn-cancel-run").addEventListener("click", closeRunModal);
@@ -1126,43 +1594,55 @@
       e.preventDefault();
       const leadId = document.getElementById("run-lead").value;
       const q = document.getElementById("run-question").value.trim();
-      const btn = document.getElementById("btn-submit-run");
-      btn.disabled = true;
-      btn.textContent = "Running…";
-      try {
-        const res = await apiFetch("/workflows/start", {
-          method: "POST",
-          body: JSON.stringify({ lead_id: leadId, question: q || null })
-        });
-        closeRunModal();
-        if (res.status === "awaiting_approval" && res.approval) {
-          const draftId = res.approval.draft_id;
-          state.pendingMap[draftId] = {
-            thread_id: res.thread_id,
-            research_summary: res.research_summary || null,
-            fit: res.fit || null
-          };
-          savePendingMap();
-          state.view = "inbox";
-          state.inboxFilter = "pending";
-          state.selectedId = draftId;
-          toast(`Paused at approval (thread ${res.thread_id}).`, "ok");
-        } else {
-          toast(`Run finished with status: ${res.status}`, res.status === "not_fit" || res.status === "unknown" ? "warn" : "info");
+      const executeRun = async () => {
+        const btn = document.getElementById("btn-submit-run");
+        btn.disabled = true;
+        btn.textContent = "Running…";
+        try {
+          const res = await apiFetch("/workflows/start", {
+            method: "POST",
+            body: JSON.stringify({ lead_id: leadId, question: q || null })
+          });
+          closeRunModal();
+          if (res.status === "awaiting_approval" && res.approval) {
+            state.view = "inbox";
+            state.inboxFilter = "pending";
+            state.selectedId = res.approval.draft_id;
+            toast("Draft ready for review in Inbox.", "ok");
+          } else {
+            toast(`Run finished: ${String(res.status || "done").replace("_", " ")}.`, res.status === "not_fit" || res.status === "unknown" ? "warn" : "info");
+          }
+          await refreshAll();
+        } catch (err) {
+          toast(err.message, "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run workflow";
         }
-        await refreshAll();
-      } catch (err) {
-        toast(err.message, "err");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Run workflow";
+      };
+
+      const existing = latestRunByLead()[leadId];
+      if (existing) {
+        const st = statusOfRun(existing);
+        if (st === "awaiting_approval" || st === "sent" || st === "queued") {
+          openConfirm(
+            "Re-run existing lead?",
+            `This lead already has a run marked "${st.replace("_", " ")}". Continue anyway?`,
+            "Run again",
+            executeRun
+          );
+          return;
+        }
       }
+      await executeRun();
     });
 
+    // ICP modal
     function openIcpModal() {
-      document.getElementById("icp-industry").value = state.icp.industry;
-      document.getElementById("icp-min").value = state.icp.min_employees;
-      document.getElementById("icp-max").value = state.icp.max_employees;
+      document.getElementById("icp-description").value = state.icp.description || "";
+      document.getElementById("icp-industry").value = state.icp.industry || "B2B software";
+      document.getElementById("icp-min").value = state.icp.min_employees ?? 10;
+      document.getElementById("icp-max").value = state.icp.max_employees ?? 200;
       document.getElementById("icp-modal").classList.remove("hidden");
     }
     function closeIcpModal() { document.getElementById("icp-modal").classList.add("hidden"); }
@@ -1175,6 +1655,7 @@
         const res = await apiFetch("/icp", {
           method: "PUT",
           body: JSON.stringify({
+            description: document.getElementById("icp-description").value.trim(),
             industry: document.getElementById("icp-industry").value.trim(),
             min_employees: Number(document.getElementById("icp-min").value),
             max_employees: Number(document.getElementById("icp-max").value)
@@ -1182,44 +1663,74 @@
         });
         state.icp = res.icp;
         closeIcpModal();
-        toast(`Saved ICP: ${state.icp.industry} (${state.icp.min_employees}–${state.icp.max_employees} employees).`, "ok");
-        renderAll();
+        toast("ICP & persona description saved.", "ok");
+        renderChrome();
       } catch (err) { toast(err.message, "err"); }
     });
 
-    // Bulk Import (CSV or JSON)
+    // Add Lead modal
+    function closeAddLeadModal() { document.getElementById("add-lead-modal").classList.add("hidden"); }
+    document.getElementById("btn-close-add-lead").addEventListener("click", closeAddLeadModal);
+    document.getElementById("btn-cancel-add-lead").addEventListener("click", closeAddLeadModal);
+    document.getElementById("lead-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawEmp = document.getElementById("l-emp").value.trim();
+      try {
+        await apiFetch("/leads", {
+          method: "POST",
+          body: JSON.stringify({
+            id: document.getElementById("l-id").value.trim(),
+            company: document.getElementById("l-company").value.trim(),
+            contact_name: document.getElementById("l-name").value.trim() || null,
+            contact_email: document.getElementById("l-email").value.trim() || null,
+            industry: document.getElementById("l-ind").value.trim() || null,
+            employee_count: rawEmp === "" ? null : Number(rawEmp)
+          })
+        });
+        e.target.reset();
+        closeAddLeadModal();
+        toast("Lead added.", "ok");
+        await refreshAll();
+      } catch (err) { toast(err.message, "err"); }
+    });
+
+    // Bulk import (RFC-4180 quote-safe CSV parser handling multiline fields)
     let parsedBulkLeads = [];
 
-    function parseCsvLine(line) {
-      const cells = [];
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [];
       let cur = "";
       let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"' && inQuotes && line[i + 1] === '"') {
-          cur += '"';
-          i++;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '"' && inQuotes && text[i + 1] === '"') {
+          cur += '"'; i++;
         } else if (ch === '"') {
           inQuotes = !inQuotes;
         } else if (ch === "," && !inQuotes) {
-          cells.push(cur.trim());
-          cur = "";
+          row.push(cur.trim()); cur = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row.push(cur.trim());
+          if (row.some((c) => c !== "")) rows.push(row);
+          row = []; cur = "";
         } else {
           cur += ch;
         }
       }
-      cells.push(cur.trim());
-      return cells;
+      row.push(cur.trim());
+      if (row.some((c) => c !== "")) rows.push(row);
+      return rows;
     }
 
     function normalizeLeadRow(raw) {
       const id = String(raw.id ?? "").trim();
       const company = String(raw.company ?? "").trim();
       if (!id || !company) return null;
-      const empRaw = raw.employee_count;
       let emp = null;
-      if (empRaw !== undefined && empRaw !== null && String(empRaw).trim() !== "") {
-        const n = Number(empRaw);
+      if (raw.employee_count !== undefined && raw.employee_count !== null && String(raw.employee_count).trim() !== "") {
+        const n = Number(raw.employee_count);
         if (Number.isInteger(n) && n >= 0) emp = n;
       }
       return {
@@ -1241,25 +1752,20 @@
           const parsed = JSON.parse(trimmed);
           const arr = Array.isArray(parsed) ? parsed : [parsed];
           const leads = arr.map(normalizeLeadRow).filter(Boolean);
-          return { leads, error: leads.length ? "" : "JSON parsed, but no rows had both 'id' and 'company'." };
+          return { leads, error: leads.length ? "" : "No rows had both 'id' and 'company'." };
         } catch (err) {
           return { leads: [], error: `Invalid JSON: ${err.message}` };
         }
       }
-      const lines = trimmed.split(/\r?\n/).filter((l) => l.trim());
-      if (lines.length < 2) {
-        return { leads: [], error: "CSV needs a header row and at least one data row." };
-      }
-      const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
-      const leads = [];
-      for (const line of lines.slice(1)) {
-        const vals = parseCsvLine(line);
+      const rows = parseCsvRows(trimmed);
+      if (rows.length < 2) return { leads: [], error: "CSV needs a header row and at least one data row." };
+      const headers = rows[0].map((h) => h.toLowerCase());
+      const leads = rows.slice(1).map((vals) => {
         const obj = {};
         headers.forEach((h, i) => { obj[h] = vals[i] ?? ""; });
-        const norm = normalizeLeadRow(obj);
-        if (norm) leads.push(norm);
-      }
-      return { leads, error: leads.length ? "" : "CSV parsed, but no rows had both 'id' and 'company'." };
+        return normalizeLeadRow(obj);
+      }).filter(Boolean);
+      return { leads, error: leads.length ? "" : "No rows had both 'id' and 'company'." };
     }
 
     function updateBulkPreview() {
@@ -1268,16 +1774,12 @@
       const { leads, error } = parseBulkText(document.getElementById("bulk-text").value);
       parsedBulkLeads = leads;
       if (error) {
-        preview.style.color = "var(--error)";
-        preview.textContent = error;
-        btn.disabled = true;
+        preview.style.color = "var(--error)"; preview.textContent = error; btn.disabled = true;
       } else if (!leads.length) {
-        preview.style.color = "var(--muted)";
-        preview.textContent = "No rows parsed yet.";
-        btn.disabled = true;
+        preview.style.color = "var(--muted)"; preview.textContent = "No rows parsed yet."; btn.disabled = true;
       } else {
         preview.style.color = "var(--success)";
-        preview.textContent = `Ready to import ${leads.length} lead(s) (max 500 per upload).`;
+        preview.textContent = `Ready to import ${leads.length} lead(s) (max 500).`;
         btn.disabled = leads.length > 500;
       }
     }
@@ -1297,18 +1799,14 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("bulk-text").value = String(reader.result || "");
-        updateBulkPreview();
-      };
+      reader.onload = () => { document.getElementById("bulk-text").value = String(reader.result || ""); updateBulkPreview(); };
       reader.readAsText(file);
     });
     document.getElementById("bulk-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!parsedBulkLeads.length) return;
       const btn = document.getElementById("btn-submit-bulk");
-      btn.disabled = true;
-      btn.textContent = "Importing…";
+      btn.disabled = true; btn.textContent = "Importing…";
       try {
         const res = await apiFetch("/leads/bulk", {
           method: "POST",
@@ -1320,41 +1818,46 @@
       } catch (err) {
         toast(err.message, "err");
       } finally {
-        btn.textContent = "Import Leads";
-        btn.disabled = false;
+        btn.textContent = "Import"; btn.disabled = false;
       }
     });
 
-    // Command palette
+    // Command palette with Arrow/Enter support
     const cmdActions = [
-      { label: "Go to Approval Inbox", run: () => { state.view = "inbox"; renderAll(); } },
+      { label: "Go to Inbox", run: () => { state.view = "inbox"; renderAll(); } },
       { label: "Go to Leads", run: () => { state.view = "leads"; renderAll(); } },
-      { label: "Go to Outbox", run: () => { state.view = "outbox"; renderAll(); } },
-      { label: "Go to Run History", run: () => { state.view = "activity"; renderAll(); } },
-      { label: "Edit ICP rules…", run: () => openIcpModal() },
+      { label: "Go to Outbox & Activity", run: () => { state.view = "outbox"; renderAll(); } },
+      { label: "Open Activity Log (errors only)", run: () => { state.view = "outbox"; state.outboxTab = "activity"; state.activityFilter = "errors"; renderAll(); } },
+      { label: "Edit ICP & Persona…", run: () => openIcpModal() },
       { label: "Start new workflow run…", run: () => openRunModal() },
-      { label: "Refresh data from PostgreSQL", run: () => refreshAll() },
-      { label: "Toggle Dark / Light theme", run: () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; } }
+      { label: "Refresh data", run: () => refreshAll() },
+      { label: "Toggle Dark / Light theme", run: () => document.getElementById("btn-theme").click() }
     ];
+    let cmdMatches = cmdActions;
+
     function openCmd() {
       document.getElementById("cmd-modal").classList.remove("hidden");
       const inp = document.getElementById("cmd-input");
       inp.value = "";
+      state.cmdIdx = 0;
       renderCmd("");
       inp.focus();
     }
     function closeCmd() { document.getElementById("cmd-modal").classList.add("hidden"); }
     function renderCmd(q) {
       const box = document.getElementById("cmd-list");
-      const matches = cmdActions.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()));
-      box.innerHTML = matches.map((a) => `<button class="btn" style="text-align:left;width:100%;" data-idx="${cmdActions.indexOf(a)}">${esc(a.label)}</button>`).join("");
+      cmdMatches = cmdActions.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()));
+      if (state.cmdIdx >= cmdMatches.length) state.cmdIdx = 0;
+      box.innerHTML = cmdMatches.map((a, i) =>
+        `<button class="btn cmd-item ${i === state.cmdIdx ? "active" : ""}" data-ci="${i}">${esc(a.label)}</button>`
+      ).join("") || `<div class="muted" style="padding:8px;">No matching actions.</div>`;
       box.querySelectorAll("button").forEach((b) => {
-        b.addEventListener("click", () => { closeCmd(); cmdActions[Number(b.dataset.idx)].run(); });
+        b.addEventListener("click", () => { closeCmd(); cmdMatches[Number(b.dataset.ci)].run(); });
       });
     }
     document.getElementById("btn-cmd").addEventListener("click", openCmd);
     document.getElementById("btn-close-cmd").addEventListener("click", closeCmd);
-    document.getElementById("cmd-input").addEventListener("input", (e) => renderCmd(e.target.value));
+    document.getElementById("cmd-input").addEventListener("input", (e) => { state.cmdIdx = 0; renderCmd(e.target.value); });
 
     document.querySelectorAll(".nav-btn").forEach((b) => {
       b.addEventListener("click", () => { state.view = b.dataset.view; renderAll(); });
@@ -1364,7 +1867,20 @@
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault(); openCmd(); return;
       }
-      if (e.key === "Escape") { closeCmd(); closeRunModal(); closeIcpModal(); closeBulkModal(); return; }
+      if (!document.getElementById("cmd-modal").classList.contains("hidden")) {
+        if (e.key === "ArrowDown" && cmdMatches.length) {
+          e.preventDefault(); state.cmdIdx = (state.cmdIdx + 1) % cmdMatches.length; renderCmd(document.getElementById("cmd-input").value); return;
+        }
+        if (e.key === "ArrowUp" && cmdMatches.length) {
+          e.preventDefault(); state.cmdIdx = (state.cmdIdx - 1 + cmdMatches.length) % cmdMatches.length; renderCmd(document.getElementById("cmd-input").value); return;
+        }
+        if (e.key === "Enter" && cmdMatches[state.cmdIdx]) {
+          e.preventDefault(); const fn = cmdMatches[state.cmdIdx].run; closeCmd(); fn(); return;
+        }
+      }
+      if (e.key === "Escape") {
+        closeCmd(); closeRunModal(); closeIcpModal(); closeBulkModal(); closeAddLeadModal(); closeConfirm(); return;
+      }
       const tag = document.activeElement?.tagName;
       if (state.view === "inbox" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
         const list = filteredRuns();

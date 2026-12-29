@@ -16,6 +16,8 @@ from app import llm as main
 
 class ModelCallTests(unittest.TestCase):
     def setUp(self) -> None:
+        main.clear_client_cache()
+        self.addCleanup(main.clear_client_cache)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.folder = Path(temporary.name)
@@ -29,9 +31,9 @@ class ModelCallTests(unittest.TestCase):
             item.start()
             self.addCleanup(item.stop)
 
-        client_mock = client_patch.start()
+        self.client_mock = client_patch.start()
         self.addCleanup(client_patch.stop)
-        self.create = client_mock.return_value.responses.create
+        self.create = self.client_mock.return_value.responses.create
 
     def log_entry(self) -> dict:
         log_file = self.folder / "logs" / "requests.jsonl"
